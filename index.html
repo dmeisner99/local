@@ -91,6 +91,9 @@ details.adv .full{grid-column:1/-1}
     <select id="cpuf"></select>
     <label for="cpum" class="sub">Model</label>
     <select id="cpum"></select>
+    <label for="cpuq" class="sub">Or type its name to find it</label>
+    <input type="search" id="cpuq" placeholder="e.g. i5-13420H, 7800X3D, M4 Pro" autocomplete="off">
+    <div class="det-line" id="cpuqm" hidden></div>
     <div class="det-line" id="cpudet"></div>
   </div>
   <div>
@@ -282,8 +285,8 @@ mtl:{l:"Core Ultra laptop (Meteor Lake), LPDDR5X",ch:2,mts:7467},
 arlh:{l:"Core Ultra 200H laptop, LPDDR5X",ch:2,mts:7467},
 arlhx:{l:"Core Ultra 200HX laptop, DDR5 dual-channel",ch:2,mts:6400},
 lnl:{l:"Core Ultra 200V laptop (Lunar Lake), LPDDR5X on package",ch:2,mts:8533,mem:[16,32]},
-ptl:{l:"Core Ultra series 3 laptop (Panther Lake), LPDDR5X",ch:2,mts:8533},
-ilp5:{l:"Intel laptop, DDR5 dual-channel",ch:2,mts:5200},
+ptl:{l:"Core Ultra series 3 laptop (Panther Lake), LPDDR5X-8533",ch:2,mts:8533},
+ilp5:{l:"Intel laptop, DDR5-5200 dual-channel (LPDDR5 laptops: set 6400 under Advanced)",ch:2,mts:5200},
 ilp4:{l:"Intel laptop, DDR4 dual-channel",ch:2,mts:3200},
 strixpt:{l:"Ryzen AI 300 laptop, LPDDR5X",ch:2,mts:7500},
 gorgonpt:{l:"Ryzen AI 400 laptop, LPDDR5X",ch:2,mts:8533},
@@ -292,7 +295,7 @@ alp4:{l:"Ryzen laptop, DDR4 dual-channel",ch:2,mts:3200},
 sdx:{l:"Snapdragon X laptop, LPDDR5X",ch:2,mts:8448},
 sdx2:{l:"Snapdragon X2 Elite laptop, LPDDR5X",ch:2,mts:9523},
 sdx2e:{l:"Snapdragon X2 Elite Extreme laptop, LPDDR5X 192-bit",ch:3,mts:9523},
-gen:{l:"Desktop, DDR5 dual-channel",ch:2,mts:5600},odd4:{l:"Desktop, DDR4 dual-channel",ch:2,mts:3200},olx:{l:"Laptop, LPDDR5X",ch:2,mts:7500},oq5:{l:"Workstation, DDR5 quad-channel",ch:4,mts:5200},oo5:{l:"Workstation, DDR5 8-channel",ch:8,mts:5200},os5:{l:"Server, DDR5 12-channel",ch:12,mts:4800},
+gen:{l:"Desktop, DDR5 dual-channel",ch:2,mts:5600},ddr3:{l:"Older desktop, DDR3 dual-channel",ch:2,mts:1600},skl:{l:"Desktop, DDR4 dual-channel",ch:2,mts:2400},am4old:{l:"AM4 desktop, DDR4 dual-channel",ch:2,mts:2933},hedtx:{l:"Core X-series, DDR4 quad-channel",ch:4,mts:2933},x99:{l:"X99 / C612 workstation, DDR4 quad-channel",ch:4,mts:2400},xsp12:{l:"Xeon Scalable 1st/2nd gen, DDR4 6-channel",ch:6,mts:2666},xsp3:{l:"Xeon Scalable 3rd gen, DDR4 8-channel",ch:8,mts:3200},xsp45:{l:"Xeon Scalable 4th/5th gen, DDR5 8-channel",ch:8,mts:4800},xeon6b:{l:"Xeon 6900P, DDR5 12-channel",ch:12,mts:6400},siena:{l:"EPYC 8004, DDR5 6-channel",ch:6,mts:4800},intn:{l:"Intel N-series, single-channel DDR5",ch:1,mts:4800},ilp4o:{l:"Intel laptop, DDR4 dual-channel",ch:2,mts:2666},ptlx:{l:"Core Ultra X laptop (Panther Lake), LPDDR5X-9600",ch:2,mts:9600},ptlu:{l:"Core Ultra series 3 laptop, LPDDR5X-7467",ch:2,mts:7467},ahx:{l:"Ryzen HX laptop, DDR5 dual-channel",ch:2,mts:5200},sdeck:{l:"Steam Deck LCD, LPDDR5-5500",ch:2,mts:5500},hh64:{l:"Handheld, LPDDR5-6400",ch:2,mts:6400},hh75:{l:"Handheld, LPDDR5X-7500",ch:2,mts:7500},hh80:{l:"Handheld, LPDDR5X-8000",ch:2,mts:8000},thor:{u:1,bw:273,frac:.9,mem:[128],gname:"Blackwell built-in GPU"},orin:{u:1,bw:205,frac:.9,mem:[32,64],gname:"Ampere built-in GPU"},orinnano:{u:1,bw:102,frac:.85,mem:[8],gname:"Ampere built-in GPU"},odd4:{l:"Desktop, DDR4 dual-channel",ch:2,mts:3200},olx:{l:"Laptop, LPDDR5X",ch:2,mts:7500},oq5:{l:"Workstation, DDR5 quad-channel",ch:4,mts:5200},oo5:{l:"Workstation, DDR5 8-channel",ch:8,mts:5200},os5:{l:"Server, DDR5 12-channel",ch:12,mts:4800},
 m1:{u:1,apple:1,bw:68,mem:[8,16]},m1pro:{u:1,apple:1,bw:200,mem:[16,32]},m1max:{u:1,apple:1,bw:400,mem:[32,64]},m1ultra:{u:1,apple:1,bw:800,mem:[64,128]},
 m2:{u:1,apple:1,bw:100,mem:[8,16,24]},m2pro:{u:1,apple:1,bw:200,mem:[16,32]},m2max:{u:1,apple:1,bw:400,mem:[32,64,96]},m2ultra:{u:1,apple:1,bw:800,mem:[64,128,192]},
 m3:{u:1,apple:1,bw:100,mem:[8,16,24]},m3pro:{u:1,apple:1,bw:150,mem:[18,36]},m3max30:{u:1,apple:1,bw:300,mem:[36,96]},m3max40:{u:1,apple:1,bw:400,mem:[48,64,128]},m3ultra:{u:1,apple:1,bw:819,mem:[96,256,512]},
@@ -306,41 +309,74 @@ n1x18:{u:1,bw:273,frac:.75,mem:[24,32],gname:"Blackwell built-in GPU"}
 };
 /* processors: group, series, platform (when every model shares one), models (name, or [name, platform]) */
 const CPUF = [
-["AMD desktop","Ryzen 9000 series (AM5)","am5",["Ryzen 5 9600","Ryzen 5 9600X","Ryzen 7 9700X","Ryzen 7 9800X3D","Ryzen 9 9900X","Ryzen 9 9900X3D","Ryzen 9 9950X","Ryzen 9 9950X3D"]],
-["AMD desktop","Ryzen 8000G series (AM5)","am5",["Ryzen 5 8500G","Ryzen 5 8600G","Ryzen 7 8700G"]],
-["AMD desktop","Ryzen 7000 series (AM5)","am5",["Ryzen 5 7600","Ryzen 5 7600X","Ryzen 7 7700","Ryzen 7 7700X","Ryzen 7 7800X3D","Ryzen 9 7900","Ryzen 9 7900X","Ryzen 9 7900X3D","Ryzen 9 7950X","Ryzen 9 7950X3D"]],
-["AMD desktop","Ryzen 5000 series (AM4)","am4",["Ryzen 5 5500","Ryzen 5 5600","Ryzen 5 5600X","Ryzen 5 5600G","Ryzen 7 5700X","Ryzen 7 5700X3D","Ryzen 7 5800X","Ryzen 7 5800X3D","Ryzen 9 5900X","Ryzen 9 5950X"]],
-["AMD desktop","Ryzen 1000 to 3000 series (AM4)","am4",["Ryzen 5 1600","Ryzen 5 2600","Ryzen 7 2700X","Ryzen 5 3600","Ryzen 7 3700X","Ryzen 9 3900X","Ryzen 9 3950X"]],
-["Intel desktop","Core Ultra 200S (LGA1851)","lga1851",["Core Ultra 5 225","Core Ultra 5 245K","Core Ultra 7 265K","Core Ultra 9 285K"]],
-["Intel desktop","Core 14th gen (LGA1700)","lga1700",["Core i3-14100","Core i5-14400","Core i5-14600K","Core i7-14700K","Core i9-14900K"]],
-["Intel desktop","Core 13th gen (LGA1700)","lga1700",["Core i3-13100","Core i5-13400","Core i5-13600K","Core i7-13700K","Core i9-13900K"]],
-["Intel desktop","Core 12th gen (LGA1700)","lga1700",["Core i3-12100","Core i5-12400","Core i5-12600K","Core i7-12700K","Core i9-12900K"]],
-["Intel desktop","Core 10th and 11th gen (LGA1200)","lga1200",["Core i5-10400","Core i7-10700K","Core i9-10900K","Core i5-11400","Core i7-11700K","Core i9-11900K"]],
-["Intel desktop","Core 6th to 9th gen","ddr4old",["Core i7-6700K","Core i7-7700K","Core i5-8400","Core i7-8700K","Core i5-9600K","Core i7-9700K","Core i9-9900K"]],
+["Intel desktop","Core Ultra 200S Plus (LGA1851)","lga1851",["Core Ultra 5 250K Plus","Core Ultra 5 250KF Plus","Core Ultra 7 270K Plus"]],
+["Intel desktop","Core Ultra 200S (LGA1851)","lga1851",["Core Ultra 5 225","Core Ultra 5 225F","Core Ultra 5 235","Core Ultra 5 245","Core Ultra 5 245K","Core Ultra 5 245KF","Core Ultra 5 245T","Core Ultra 7 265","Core Ultra 7 265F","Core Ultra 7 265K","Core Ultra 7 265KF","Core Ultra 7 265T","Core Ultra 9 285","Core Ultra 9 285K","Core Ultra 9 285T"]],
+["Intel desktop","Core 14th gen (LGA1700)","lga1700",["Core i3-14100","Core i3-14100F","Core i5-14400","Core i5-14400F","Core i5-14500","Core i5-14600","Core i5-14600K","Core i5-14600KF","Core i7-14700","Core i7-14700F","Core i7-14700K","Core i7-14700KF","Core i9-14900","Core i9-14900F","Core i9-14900K","Core i9-14900KF","Core i9-14900KS"]],
+["Intel desktop","Core 13th gen (LGA1700)","lga1700",["Core i3-13100","Core i3-13100F","Core i5-13400","Core i5-13400F","Core i5-13500","Core i5-13600","Core i5-13600K","Core i5-13600KF","Core i7-13700","Core i7-13700F","Core i7-13700K","Core i7-13700KF","Core i9-13900","Core i9-13900F","Core i9-13900K","Core i9-13900KF","Core i9-13900KS"]],
+["Intel desktop","Core 12th gen (LGA1700)","lga1700",["Pentium Gold G7400","Celeron G6900","Core i3-12100","Core i3-12100F","Core i3-12300","Core i5-12400","Core i5-12400F","Core i5-12500","Core i5-12600","Core i5-12600K","Core i5-12600KF","Core i7-12700","Core i7-12700F","Core i7-12700K","Core i7-12700KF","Core i9-12900","Core i9-12900F","Core i9-12900K","Core i9-12900KF","Core i9-12900KS"]],
+["Intel desktop","Core 11th gen (LGA1200)","lga1200",["Core i5-11400","Core i5-11400F","Core i5-11500","Core i5-11600","Core i5-11600K","Core i5-11600KF","Core i7-11700","Core i7-11700F","Core i7-11700K","Core i7-11700KF","Core i9-11900","Core i9-11900F","Core i9-11900K","Core i9-11900KF"]],
+["Intel desktop","Core 10th gen (LGA1200)","lga1200",["Core i3-10100","Core i3-10100F","Core i3-10105","Core i3-10105F","Core i3-10300","Core i5-10400","Core i5-10400F","Core i5-10500","Core i5-10600","Core i5-10600K","Core i5-10600KF","Core i7-10700","Core i7-10700F","Core i7-10700K","Core i7-10700KF","Core i9-10850K","Core i9-10900","Core i9-10900F","Core i9-10900K","Core i9-10900KF"]],
+["Intel desktop","Core 8th and 9th gen (LGA1151)","ddr4old",["Core i3-8100","Core i3-8350K","Core i5-8400","Core i5-8500","Core i5-8600","Core i5-8600K","Core i7-8700","Core i7-8700K","Core i7-8086K","Core i3-9100","Core i3-9100F","Core i5-9400","Core i5-9400F","Core i5-9500","Core i5-9600","Core i5-9600K","Core i5-9600KF","Core i7-9700","Core i7-9700F","Core i7-9700K","Core i7-9700KF","Core i9-9900","Core i9-9900K","Core i9-9900KF","Core i9-9900KS"]],
+["Intel desktop","Core 6th and 7th gen (LGA1151)","skl",["Core i3-6100","Core i5-6400","Core i5-6500","Core i5-6600","Core i5-6600K","Core i7-6700","Core i7-6700K","Core i3-7100","Core i5-7400","Core i5-7500","Core i5-7600","Core i5-7600K","Core i7-7700","Core i7-7700K"]],
+["Intel desktop","Core 2nd to 5th gen (DDR3)","ddr3",["Core i5-2500K","Core i7-2600K","Core i5-3470","Core i5-3570K","Core i7-3770","Core i7-3770K","Core i5-4460","Core i5-4590","Core i5-4690K","Core i7-4770","Core i7-4770K","Core i7-4790","Core i7-4790K","Core i7-5775C"]],
+["Intel desktop","Core X-series (LGA2066)","hedtx",["Core i7-7820X","Core i9-7900X","Core i9-7980XE","Core i9-9900X","Core i9-9980XE","Core i9-10900X","Core i9-10940X","Core i9-10980XE"]],
+["Intel laptop","Core Ultra series 3 (Panther Lake)","",[["Core Ultra X9 388H","ptlx"],["Core Ultra X7 368H","ptlx"],["Core Ultra X7 358H","ptlx"],["Core Ultra 9 386H","ptl"],["Core Ultra 7 366H","ptl"],["Core Ultra 7 356H","ptl"],["Core Ultra 5 338H","ptl"],["Core Ultra 5 336H","ptl"],["Core Ultra 7 365","ptlu"],["Core Ultra 7 355","ptlu"],["Core Ultra 5 332","ptlu"],["Core Ultra 3 322","ptlu"]]],
+["Intel laptop","Core Ultra 200V (Lunar Lake)","lnl",["Core Ultra 5 226V","Core Ultra 5 228V","Core Ultra 5 236V","Core Ultra 5 238V","Core Ultra 7 256V","Core Ultra 7 258V","Core Ultra 7 266V","Core Ultra 7 268V","Core Ultra 9 288V"]],
+["Intel laptop","Core Ultra 200H, HX and U (Arrow Lake)","",[["Core Ultra 5 225H","arlh"],["Core Ultra 5 235H","arlh"],["Core Ultra 7 255H","arlh"],["Core Ultra 7 265H","arlh"],["Core Ultra 9 285H","arlh"],["Core Ultra 5 225U","arlh"],["Core Ultra 5 235U","arlh"],["Core Ultra 7 255U","arlh"],["Core Ultra 7 265U","arlh"],["Core Ultra 5 235HX","arlhx"],["Core Ultra 5 245HX","arlhx"],["Core Ultra 7 255HX","arlhx"],["Core Ultra 7 265HX","arlhx"],["Core Ultra 9 275HX","arlhx"],["Core Ultra 9 285HX","arlhx"]]],
+["Intel laptop","Core Ultra series 1 (Meteor Lake)","mtl",["Core Ultra 5 125H","Core Ultra 5 135H","Core Ultra 7 155H","Core Ultra 7 165H","Core Ultra 9 185H","Core Ultra 5 125U","Core Ultra 5 134U","Core Ultra 5 135U","Core Ultra 7 155U","Core Ultra 7 164U","Core Ultra 7 165U"]],
+["Intel laptop","Core 200H and 100U","ilp5",["Core 5 210H","Core 5 220H","Core 7 240H","Core 7 250H","Core 3 100U","Core 5 120U","Core 7 150U"]],
+["Intel laptop","Core 14th gen laptop","ilp5",["Core i5-14450HX","Core i5-14500HX","Core i7-14650HX","Core i7-14700HX","Core i9-14900HX"]],
+["Intel laptop","Core 13th gen laptop","ilp5",["Core i5-13420H","Core i5-13500H","Core i7-13620H","Core i7-13700H","Core i7-13800H","Core i9-13900H","Core i9-13905H","Core i5-13450HX","Core i5-13500HX","Core i7-13650HX","Core i7-13700HX","Core i7-13850HX","Core i9-13900HX","Core i9-13950HX","Core i9-13980HX","Core i5-1340P","Core i7-1360P","Core i7-1370P","Core i3-1315U","Core i5-1334U","Core i5-1335U","Core i5-1345U","Core i7-1355U","Core i7-1365U"]],
+["Intel laptop","Core 12th gen laptop","ilp5",["Core i5-12450H","Core i5-12500H","Core i7-12650H","Core i7-12700H","Core i7-12800H","Core i9-12900H","Core i9-12900HK","Core i5-12450HX","Core i5-12600HX","Core i7-12650HX","Core i7-12800HX","Core i9-12900HX","Core i9-12950HX","Core i5-1240P","Core i7-1260P","Core i7-1280P","Core i3-1215U","Core i5-1235U","Core i5-1245U","Core i7-1255U","Core i7-1265U"]],
+["Intel laptop","Core 11th gen laptop","ilp4",["Core i3-1115G4","Core i5-1135G7","Core i5-1145G7","Core i7-1165G7","Core i7-1185G7","Core i5-11300H","Core i5-11400H","Core i7-11370H","Core i7-11800H","Core i9-11900H","Core i9-11980HK"]],
+["Intel laptop","Core 10th gen laptop","ilp4",["Core i3-10110U","Core i5-10210U","Core i5-10310U","Core i7-10510U","Core i7-10710U","Core i5-1035G1","Core i5-1035G4","Core i5-1035G7","Core i7-1065G7","Core i5-10300H","Core i5-10500H","Core i7-10750H","Core i7-10870H","Core i7-10875H","Core i9-10885H","Core i9-10980HK"]],
+["Intel laptop","Core 8th and 9th gen laptop","ilp4o",["Core i5-8250U","Core i5-8265U","Core i7-8550U","Core i7-8565U","Core i7-8650U","Core i5-8300H","Core i7-8750H","Core i9-8950HK","Core i5-9300H","Core i7-9750H","Core i9-9880H"]],
+["Intel laptop","Intel N-series (mini PCs and budget laptops)","intn",["N95","N97","N100","N150","N200","N250","Core i3-N300","Core i3-N305","Core 3 N355"]],
+["AMD desktop","Ryzen 9000 series (AM5)","am5",["Ryzen 5 9600","Ryzen 5 9600X","Ryzen 7 9700X","Ryzen 7 9800X3D","Ryzen 7 9850X3D","Ryzen 9 9900X","Ryzen 9 9900X3D","Ryzen 9 9950X","Ryzen 9 9950X3D","Ryzen 9 9950X3D2 Dual Edition"]],
+["AMD desktop","Ryzen 8000 series (AM5)","am5",["Ryzen 3 8300G","Ryzen 5 8400F","Ryzen 5 8500G","Ryzen 5 8600G","Ryzen 7 8700F","Ryzen 7 8700G"]],
+["AMD desktop","Ryzen 7000 series (AM5)","am5",["Ryzen 5 7500F","Ryzen 5 7600","Ryzen 5 7600X","Ryzen 5 7600X3D","Ryzen 7 7700","Ryzen 7 7700X","Ryzen 7 7800X3D","Ryzen 9 7900","Ryzen 9 7900X","Ryzen 9 7900X3D","Ryzen 9 7950X","Ryzen 9 7950X3D"]],
+["AMD desktop","Ryzen 5000 series (AM4)","am4",["Ryzen 3 5300G","Ryzen 5 5500","Ryzen 5 5500X3D","Ryzen 5 5600","Ryzen 5 5600G","Ryzen 5 5600GT","Ryzen 5 5600T","Ryzen 5 5600X","Ryzen 5 5600X3D","Ryzen 5 5600XT","Ryzen 7 5700","Ryzen 7 5700G","Ryzen 7 5700X","Ryzen 7 5700X3D","Ryzen 7 5800","Ryzen 7 5800X","Ryzen 7 5800X3D","Ryzen 7 5800XT","Ryzen 9 5900","Ryzen 9 5900X","Ryzen 9 5900XT","Ryzen 9 5950X"]],
+["AMD desktop","Ryzen 4000 series (AM4)","am4",["Ryzen 3 4100","Ryzen 5 4500","Ryzen 5 4600G","Ryzen 7 4700G"]],
+["AMD desktop","Ryzen 3000 series (AM4)","am4",["Ryzen 3 3100","Ryzen 3 3200G","Ryzen 3 3300X","Ryzen 5 3400G","Ryzen 5 3500X","Ryzen 5 3600","Ryzen 5 3600X","Ryzen 5 3600XT","Ryzen 7 3700X","Ryzen 7 3800X","Ryzen 7 3800XT","Ryzen 9 3900X","Ryzen 9 3900XT","Ryzen 9 3950X"]],
+["AMD desktop","Ryzen 1000 and 2000 series (AM4)","am4old",["Ryzen 3 1200","Ryzen 3 1300X","Ryzen 3 2200G","Ryzen 5 1400","Ryzen 5 1500X","Ryzen 5 1600","Ryzen 5 1600X","Ryzen 5 2400G","Ryzen 5 2600","Ryzen 5 2600X","Ryzen 7 1700","Ryzen 7 1700X","Ryzen 7 1800X","Ryzen 7 2700","Ryzen 7 2700X"]],
+["AMD laptop","Ryzen AI 400 series","gorgonpt",["Ryzen AI 5 430","Ryzen AI 5 435","Ryzen AI 7 445","Ryzen AI 7 450","Ryzen AI 9 465","Ryzen AI 9 HX 470","Ryzen AI 9 HX 475"]],
+["AMD laptop","Ryzen AI 300 series","strixpt",["Ryzen AI 5 330","Ryzen AI 5 340","Ryzen AI 7 350","Ryzen AI 9 365","Ryzen AI 9 HX 370","Ryzen AI 9 HX 375"]],
+["AMD laptop","Ryzen 200 series","alp5",["Ryzen 5 220","Ryzen 5 230","Ryzen 5 240","Ryzen 7 250","Ryzen 7 260","Ryzen 9 270"]],
+["AMD laptop","Ryzen 8040 series","alp5",["Ryzen 5 8540U","Ryzen 5 8640U","Ryzen 5 8640HS","Ryzen 5 8645HS","Ryzen 7 8840U","Ryzen 7 8840HS","Ryzen 7 8845HS","Ryzen 9 8945HS"]],
+["AMD laptop","Ryzen 7040 series","alp5",["Ryzen 5 7540U","Ryzen 5 7640U","Ryzen 5 7640HS","Ryzen 7 7840U","Ryzen 7 7840HS","Ryzen 9 7940HS"]],
+["AMD laptop","Ryzen HX (7045, 8945HX, 9000HX)","ahx",["Ryzen 5 7645HX","Ryzen 7 7745HX","Ryzen 9 7845HX","Ryzen 9 7945HX","Ryzen 9 7945HX3D","Ryzen 9 8945HX","Ryzen 9 9850HX","Ryzen 9 9955HX","Ryzen 9 9955HX3D"]],
+["AMD laptop","Ryzen 6000 and 7035 series","alp5",["Ryzen 5 6600U","Ryzen 5 6600H","Ryzen 5 7535U","Ryzen 5 7535HS","Ryzen 7 6800U","Ryzen 7 6800H","Ryzen 7 6800HS","Ryzen 7 7735U","Ryzen 7 7735HS","Ryzen 9 6900HS","Ryzen 9 6900HX"]],
+["AMD laptop","Ryzen 5000 and 7030 series","alp4",["Ryzen 3 5300U","Ryzen 3 7330U","Ryzen 5 5500U","Ryzen 5 5600U","Ryzen 5 5625U","Ryzen 5 5600H","Ryzen 5 7430U","Ryzen 5 7530U","Ryzen 7 5700U","Ryzen 7 5800U","Ryzen 7 5825U","Ryzen 7 5800H","Ryzen 7 5800HS","Ryzen 7 7730U","Ryzen 9 5900HS","Ryzen 9 5900HX","Ryzen 9 5980HX"]],
+["AMD laptop","Ryzen 4000 series laptop","alp4",["Ryzen 3 4300U","Ryzen 5 4500U","Ryzen 5 4600U","Ryzen 5 4600H","Ryzen 7 4700U","Ryzen 7 4800U","Ryzen 7 4800H","Ryzen 7 4800HS","Ryzen 9 4900H","Ryzen 9 4900HS"]],
 ["Apple Silicon","Apple M5","",[["M5","m5"],["M5 Pro","m5pro"],["M5 Max (32-core GPU)","m5max32"],["M5 Max (40-core GPU)","m5max40"],["M5 Ultra","m5ultra"]]],
 ["Apple Silicon","Apple M4","",[["M4","m4"],["M4 Pro","m4pro"],["M4 Max (32-core GPU)","m4max32"],["M4 Max (40-core GPU)","m4max40"]]],
 ["Apple Silicon","Apple M3","",[["M3","m3"],["M3 Pro","m3pro"],["M3 Max (30-core GPU)","m3max30"],["M3 Max (40-core GPU)","m3max40"],["M3 Ultra","m3ultra"]]],
 ["Apple Silicon","Apple M2","",[["M2","m2"],["M2 Pro","m2pro"],["M2 Max","m2max"],["M2 Ultra","m2ultra"]]],
 ["Apple Silicon","Apple M1","",[["M1","m1"],["M1 Pro","m1pro"],["M1 Max","m1max"],["M1 Ultra","m1ultra"]]],
-["Unified-memory PCs","AMD Ryzen AI Max","",[["Ryzen AI Max 385","strixhalo"],["Ryzen AI Max 390","strixhalo"],["Ryzen AI Max+ 395","strixhalo"],["Ryzen AI Max+ PRO 495","gorgonhalo"]]],
-["Unified-memory PCs","NVIDIA Spark","",[["DGX Spark (GB10)","gb10"],["RTX Spark N1X (20-core)","n1x"],["RTX Spark N1X (18-core)","n1x18"]]],
-["Laptops","Intel Core Ultra laptop","",[["Core Ultra 5 125H","mtl"],["Core Ultra 7 155H","mtl"],["Core Ultra 9 185H","mtl"],["Core Ultra 5 226V","lnl"],["Core Ultra 7 258V","lnl"],["Core Ultra 9 288V","lnl"],["Core Ultra 7 255H","arlh"],["Core Ultra 9 285H","arlh"],["Core Ultra 9 275HX","arlhx"],["Core Ultra X7 358H","ptl"],["Core Ultra X9 388H","ptl"]]],
-["Laptops","Intel Core laptop, 12th to 14th gen","ilp5",["Core i5-12500H","Core i7-12700H","Core i7-13700H","Core i9-13900HX","Core i7-14700HX","Core i9-14900HX"]],
-["Laptops","Intel Core laptop, 10th and 11th gen","ilp4",["Core i5-1135G7","Core i7-1165G7","Core i7-10750H","Core i7-11800H"]],
-["Laptops","AMD Ryzen AI laptop","strixpt",["Ryzen AI 7 350","Ryzen AI 9 365","Ryzen AI 9 HX 370"]],
-["Laptops","AMD Ryzen laptop","",[["Ryzen 5 5600H","alp4"],["Ryzen 7 5800H","alp4"],["Ryzen 7 7840HS","alp5"],["Ryzen 7 8845HS","alp5"],["Ryzen 9 7945HX","alp5"],["Ryzen 9 9955HX","alp5"]]],
-["Laptops","Qualcomm Snapdragon","",[["Snapdragon X Plus","sdx"],["Snapdragon X Elite","sdx"],["Snapdragon X2 Elite","sdx2"],["Snapdragon X2 Elite Extreme","sdx2e"]]],
+["Unified-memory PCs","AMD Ryzen AI Max","",[["Ryzen AI Max 385","strixhalo"],["Ryzen AI Max+ 388","strixhalo"],["Ryzen AI Max 390","strixhalo"],["Ryzen AI Max+ 392","strixhalo"],["Ryzen AI Max+ 395","strixhalo"],["Ryzen AI Max PRO 380","strixhalo"],["Ryzen AI Max PRO 385","strixhalo"],["Ryzen AI Max PRO 390","strixhalo"],["Ryzen AI Max+ PRO 395","strixhalo"],["Ryzen AI Max+ PRO 495","gorgonhalo"]]],
+["Unified-memory PCs","NVIDIA Spark and Jetson","",[["DGX Spark (GB10)","gb10"],["Other GB10 desktops (ASUS Ascent GX10, Dell Pro Max GB10 and others)","gb10"],["RTX Spark N1X (20-core)","n1x"],["RTX Spark N1X (18-core)","n1x18"],["Jetson AGX Thor","thor"],["Jetson AGX Orin","orin"],["Jetson Orin Nano Super","orinnano"]]],
+["Arm laptops","Snapdragon X2","",[["Snapdragon X2 Elite Extreme X2E-96-100","sdx2e"],["Snapdragon X2 Elite X2E-88-100","sdx2"],["Snapdragon X2 Elite X2E-84-100","sdx2"],["Snapdragon X2 Elite X2E-80-100","sdx2"],["Snapdragon X2 Elite X2E-78-100","sdx2"],["Snapdragon X2 Plus X2P-42-100","sdx2"]]],
+["Arm laptops","Snapdragon X","sdx",["Snapdragon X Elite X1E-00-1DE","Snapdragon X Elite X1E-84-100","Snapdragon X Elite X1E-80-100","Snapdragon X Elite X1E-78-100","Snapdragon X Plus X1P-66-100","Snapdragon X Plus X1P-64-100","Snapdragon X Plus X1P-46-100","Snapdragon X Plus X1P-42-100","Snapdragon X X1-26-100"]],
+["Handhelds","Handheld gaming PCs","",[["Steam Deck LCD","sdeck"],["Steam Deck OLED","hh64"],["ROG Ally (Ryzen Z1 or Z1 Extreme)","hh64"],["ROG Ally X (Ryzen Z1 Extreme)","hh75"],["ROG Xbox Ally (Ryzen Z2 A)","hh64"],["ROG Xbox Ally X (Ryzen Z2 Extreme)","hh80"],["Legion Go (Ryzen Z1 Extreme)","hh75"],["Legion Go 2 (Ryzen Z2 Extreme)","hh80"],["MSI Claw (Core Ultra 7 155H)","mtl"],["MSI Claw 8 AI+ (Core Ultra 7 258V)","lnl"]]],
 ["Workstation and server","AMD Threadripper 9000","trx50b",["Threadripper 9960X","Threadripper 9970X","Threadripper 9980X"]],
-["Workstation and server","AMD Threadripper PRO 9000WX","wrx90b",["Threadripper PRO 9975WX","Threadripper PRO 9985WX","Threadripper PRO 9995WX"]],
+["Workstation and server","AMD Threadripper PRO 9000WX","wrx90b",["Threadripper PRO 9945WX","Threadripper PRO 9955WX","Threadripper PRO 9965WX","Threadripper PRO 9975WX","Threadripper PRO 9985WX","Threadripper PRO 9995WX"]],
 ["Workstation and server","AMD Threadripper 7000","trx50",["Threadripper 7960X","Threadripper 7970X","Threadripper 7980X"]],
-["Workstation and server","AMD Threadripper PRO 7000WX","wrx90",["Threadripper PRO 7975WX","Threadripper PRO 7985WX","Threadripper PRO 7995WX"]],
-["Workstation and server","AMD Threadripper PRO 5000WX","wrx80",["Threadripper PRO 5965WX","Threadripper PRO 5975WX","Threadripper PRO 5995WX"]],
-["Workstation and server","AMD EPYC 9005","turin",["EPYC 9355","EPYC 9555","EPYC 9575F","EPYC 9755"]],
-["Workstation and server","AMD EPYC 9004","genoa",["EPYC 9354","EPYC 9554","EPYC 9654"]],
-["Workstation and server","AMD EPYC 7003","milan",["EPYC 7313","EPYC 7543","EPYC 7763"]],
-["Workstation and server","Intel Xeon W-2400 and W-2500","xw2",["Xeon w5-2455X","Xeon w7-2495X"]],
-["Workstation and server","Intel Xeon W-3400 and W-3500","xw3",["Xeon w7-3465X","Xeon w9-3495X"]],
-["Not listed","Other processor (choose its memory setup)","",[["Desktop, DDR5 dual-channel","gen"],["Desktop, DDR4 dual-channel","odd4"],["Laptop, DDR5","ilp5"],["Laptop, DDR4","ilp4"],["Laptop, LPDDR5X","olx"],["Workstation, DDR5 quad-channel","oq5"],["Workstation, DDR5 8-channel","oo5"],["Server, DDR5 12-channel","os5"]]]
+["Workstation and server","AMD Threadripper PRO 7000WX","wrx90",["Threadripper PRO 7945WX","Threadripper PRO 7955WX","Threadripper PRO 7965WX","Threadripper PRO 7975WX","Threadripper PRO 7985WX","Threadripper PRO 7995WX"]],
+["Workstation and server","AMD Threadripper PRO 3000WX and 5000WX","wrx80",["Threadripper PRO 3955WX","Threadripper PRO 3975WX","Threadripper PRO 3995WX","Threadripper PRO 5955WX","Threadripper PRO 5965WX","Threadripper PRO 5975WX","Threadripper PRO 5995WX"]],
+["Workstation and server","AMD Threadripper 3000","tr4",["Threadripper 3960X","Threadripper 3970X","Threadripper 3990X"]],
+["Workstation and server","AMD EPYC 9005","turin",["EPYC 9015","EPYC 9115","EPYC 9135","EPYC 9175F","EPYC 9255","EPYC 9335","EPYC 9355","EPYC 9365","EPYC 9375F","EPYC 9455","EPYC 9475F","EPYC 9535","EPYC 9555","EPYC 9565","EPYC 9575F","EPYC 9645","EPYC 9655","EPYC 9745","EPYC 9755","EPYC 9825","EPYC 9845","EPYC 9965"]],
+["Workstation and server","AMD EPYC 9004","genoa",["EPYC 9124","EPYC 9174F","EPYC 9224","EPYC 9254","EPYC 9274F","EPYC 9334","EPYC 9354","EPYC 9374F","EPYC 9454","EPYC 9474F","EPYC 9534","EPYC 9554","EPYC 9634","EPYC 9654","EPYC 9684X","EPYC 9734","EPYC 9754"]],
+["Workstation and server","AMD EPYC 8004","siena",["EPYC 8024P","EPYC 8124P","EPYC 8224P","EPYC 8324P","EPYC 8434P","EPYC 8534P"]],
+["Workstation and server","AMD EPYC 7002 and 7003","milan",["EPYC 7302","EPYC 7402","EPYC 7452","EPYC 7502","EPYC 7542","EPYC 7702","EPYC 7742","EPYC 7313","EPYC 7343","EPYC 7413","EPYC 7443","EPYC 7513","EPYC 7543","EPYC 7643","EPYC 7713","EPYC 7763","EPYC 7773X"]],
+["Workstation and server","AMD EPYC 4004 (AM5)","am5",["EPYC 4124P","EPYC 4244P","EPYC 4344P","EPYC 4464P","EPYC 4564P","EPYC 4584PX"]],
+["Workstation and server","Intel Xeon W-2400 and W-2500","xw2",["Xeon w3-2423","Xeon w3-2425","Xeon w5-2445","Xeon w5-2455X","Xeon w5-2465X","Xeon w7-2475X","Xeon w7-2495X","Xeon w5-2525","Xeon w5-2545","Xeon w7-2565X","Xeon w7-2595X"]],
+["Workstation and server","Intel Xeon W-3400 and W-3500","xw3",["Xeon w5-3425","Xeon w5-3435X","Xeon w7-3445","Xeon w7-3455","Xeon w7-3465X","Xeon w9-3475X","Xeon w9-3495X","Xeon w5-3525","Xeon w5-3535X","Xeon w7-3545","Xeon w7-3565X","Xeon w9-3575X","Xeon w9-3595X"]],
+["Workstation and server","Intel Xeon 6","",[["Xeon 6 6700P series (8-channel)","xeon6"],["Xeon 6 6900P series (12-channel)","xeon6b"]]],
+["Workstation and server","Intel Xeon Scalable 4th and 5th gen","xsp45",["Xeon Silver 4410Y","Xeon Gold 5418Y","Xeon Gold 6430","Xeon Gold 6448Y","Xeon Platinum 8468","Xeon Platinum 8480+","Xeon Gold 6530","Xeon Gold 6548Y+","Xeon Platinum 8580","Xeon Platinum 8592+"]],
+["Workstation and server","Intel Xeon Scalable 3rd gen","xsp3",["Xeon Silver 4314","Xeon Gold 5318Y","Xeon Gold 6330","Xeon Gold 6338","Xeon Gold 6348","Xeon Platinum 8358","Xeon Platinum 8380"]],
+["Workstation and server","Intel Xeon Scalable 1st and 2nd gen","xsp12",["Xeon Silver 4114","Xeon Silver 4214","Xeon Gold 5118","Xeon Gold 5218","Xeon Gold 6130","Xeon Gold 6148","Xeon Gold 6230","Xeon Gold 6248","Xeon Gold 6252","Xeon Platinum 8160","Xeon Platinum 8180","Xeon Platinum 8280"]],
+["Workstation and server","Intel Xeon E5 v3 and v4 (X99)","x99",["Xeon E5-1650 v3","Xeon E5-1650 v4","Xeon E5-2620 v3","Xeon E5-2620 v4","Xeon E5-2650 v4","Xeon E5-2667 v4","Xeon E5-2680 v3","Xeon E5-2680 v4","Xeon E5-2690 v3","Xeon E5-2690 v4","Xeon E5-2697 v4","Xeon E5-2699 v4"]],
+["Not listed","Other processor (choose its memory setup)","",[["Desktop, DDR5 dual-channel","gen"],["Desktop, DDR4 dual-channel","odd4"],["Desktop, DDR3 dual-channel","ddr3"],["Laptop, DDR5","ilp5"],["Laptop, DDR4","ilp4"],["Laptop, LPDDR5X","olx"],["Mini PC, single-channel DDR5","intn"],["Workstation, DDR5 quad-channel","oq5"],["Workstation, DDR5 8-channel","oo5"],["Server, DDR5 12-channel","os5"]]]
 ];
 const cpuModels = f => f[3].map(m => Array.isArray(m) ? m : [m, f[2]]);
 const RAMS = [8,12,16,18,24,32,36,48,64,96,128,192,256,384,512,768,1024,1536];
@@ -445,6 +481,14 @@ function guessCPU(t){
   if(m=s.match(/i[3579]\s*-?\s*(\d{4,5})\s*([a-z]*)/)){const d=m[1],g=d.length==5?+d.slice(0,2):+d[0],suf=m[2]; if(/^(h|hx|hk|u|p|hs)$/.test(suf)) return g>=12?"ilp5":"ilp4"; return g>=12?"lga1700":g>=10?"lga1200":"ddr4old";}
   if(m=s.match(/core\s*[3579]\s*(\d)\d\d\s*([a-z]*)/)) return /^(h|u|hx)$/.test(m[2])?"ilp5":"lga1700";
   return null;
+}
+/* finds a processor in the lists from a typed or pasted name, e.g. "13th Gen Intel(R) Core(TM) i5-13420H (2.10 GHz)" */
+function findCPU(t){
+  const n=norm(t); if(n.length<3) return null; let hit=null, hl=0;
+  for(const f of CPUF) if(f[0]!=="Not listed") for(const m of cpuModels(f)){ const k=norm(m[0]);
+    const sc = k===n ? 999 : (k.length>3 && n.includes(k)) ? k.length+100 : k.includes(n) ? 1 : 0;
+    if(sc>hl){ hit=[f[1],m[0]]; hl=sc; } }
+  return hit;
 }
 /* turns a processor typed into the earlier text box into the dropdown choice */
 function legacyCPU(t){
@@ -703,6 +747,13 @@ $("tb").addEventListener("click",e=>{
 const recompute = () => compute();
 $("cpuf").addEventListener("change",()=>{fillModels(); fillRam(); recompute();});
 $("cpum").addEventListener("change",()=>{fillRam(); recompute();});
+$("cpuq").addEventListener("input",()=>{
+  const t=$("cpuq").value.trim(), L=findCPU(t), msg=$("cpuqm");
+  msg.hidden = !t;
+  if(!t) return;
+  if(L){ $("cpuf").value=L[0]; fillModels(L[1]); fillRam(); recompute(); msg.textContent=`Selected ${L[1]} (${L[0]}).`; }
+  else msg.textContent="No match yet. Try just the model number, or pick from the lists above.";
+});
 $("gpu").addEventListener("change",()=>{fillMem(); recompute();});
 ["gbw","mts","chn"].forEach(id=>$(id).addEventListener("input",recompute));
 ["gmem","gcount","ram","ctx","quant","rais"].forEach(id=>$(id).addEventListener("change",recompute));
