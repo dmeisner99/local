@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Local LLM finder</title>
+<meta name="claude:search" content="A local LLM hardware checker with a plain, mid-2000s web look: pick your processor, graphics card and RAM to see which open-weight language models fit on your computer, at what quantization, and roughly how fast they will run. It recommends an American, a Chinese and an uncensored model for knowledge work, coding and overall ability, and shows each model's Artificial Analysis benchmark scores on a chart and in a sortable table. Similar to a VRAM calculator or a 'can I run it' guide for local AI models.">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#333;--mute:#666;--line:#ddd;--panel:#f5f5f5;--pr:#3366cc;--prs:#e3eaf8;--cr:#cc0000;--crs:#fdeaea;--on:#fff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;background:#fff}
+body{margin:0;background:#fff;color:var(--ink);font:14px/1.5 Verdana,Geneva,Tahoma,"DejaVu Sans",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Trebuchet MS","Lucida Grande",Arial,Helvetica,sans-serif;font-weight:bold;line-height:1.2;margin:0;color:#222}
+a{color:var(--pr)}a:visited{color:#551a8b}a:hover{color:var(--cr)}
+.wrap{max-width:960px;margin-inline:auto}
+.band{padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
+.num{font-variant-numeric:tabular-nums}
+.small{font-size:13px;color:var(--mute)}
+button,input,select{font:inherit;font-size:13px;color:#222}
+:focus-visible{outline:2px solid #ff9900;outline-offset:1px}
+pre,.scroll{overflow-x:auto}.scroll{position:relative}
+h2.sec{font-size:18px;color:#222;border-bottom:1px solid var(--line);padding-bottom:3px;margin:0 0 10px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (pointer:coarse){button,input,select{font-size:16px}select,input[type=number],input[type=search],.xb{min-height:44px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:760px){.stack>thead{display:none}.stack>tbody>tr.row{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack>tbody>tr.row>td{display:flow-root;border:0;padding:2px 8px;padding-inline-start:8.5em;text-align:start}.stack>tbody>tr.row>td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8em;color:var(--mute);white-space:normal}.stack>tbody>tr.row>td:empty{display:none}.stack>tbody>tr>td.det,.stack>tbody>tr.grp>td{display:block}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+#top{background:linear-gradient(#ffffff,#ebebeb);border-top:4px solid var(--pr);border-bottom:1px solid #c8c8c8}
+#top .wrap{padding:16px 12px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+#top h1{font-size:28px;letter-spacing:-1px;color:#222}
+#top p{margin:0;font-size:13px;color:#666;flex:1 1 320px}
+</style>
+<div id="top"><div class="wrap">
+<h1>Local LLM finder</h1>
+<p>Which open AI models can your computer run? Pick your hardware to see what fits, how fast it should go, and how each model scores on Artificial Analysis' benchmarks.</p>
+</div></div>
+
+<style>
+#tool{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){#tool{grid-template-columns:minmax(0,1fr)}}
+form{border:1px solid #c8c8c8;background:#f7f7f7;border-radius:4px;padding-bottom:12px}
+.hd{background:linear-gradient(#fafafa,#e4e4e4);border-bottom:1px solid #c8c8c8;border-radius:4px 4px 0 0;padding:5px 10px;font:bold 14px "Trebuchet MS",Arial,sans-serif;color:#222}
+form>div,form>p,form>details{margin:10px 10px 0}
+label{display:block;font-weight:bold;font-size:13px;margin-bottom:3px;color:#222}
+label.sub{font-weight:normal;color:var(--mute);margin:6px 0 2px}
+select,input[type=number],input[type=search]{width:100%;min-height:26px;padding:2px 4px;border:1px solid #a5a5a5;border-radius:2px;background:#fff}
+select:disabled{background:#eee;color:#777}
+.det-line{font-size:13px;color:var(--mute);margin-top:3px;line-height:1.4}
+.det-line b{color:#222}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.row2[hidden],select[hidden]{display:none}
+details.adv summary{cursor:pointer;font-size:13px;color:var(--pr);text-decoration:underline;padding:2px 0}
+details.adv .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:6px}
+details.adv .full{grid-column:1/-1}
+.chk{display:flex;gap:6px;align-items:flex-start;font-weight:normal;font-size:13px}
+.chk input{margin:3px 0 0;flex:none}
+#sample{background:#ffffe0;border:1px solid #e6db55;padding:4px 8px;font-size:13px;color:#555}
+#finding{font-size:20px;margin:0 0 8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);border-right:0;background:#fafafa;margin-bottom:14px}
+.stats div{display:grid;align-content:start;padding:6px 12px;border-right:1px solid var(--line)}
+.stats b{font:bold 20px Arial,Helvetica,sans-serif;color:#222}
+.stats span{font-size:13px;color:var(--mute)}
+.rh{font-size:18px;border-bottom:1px solid var(--line);padding-bottom:3px}
+#recs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin-top:10px}
+.cat{border:1px solid #c8c8c8;border-radius:4px;background:#fff}
+.cat h4{background:linear-gradient(#fafafa,#e4e4e4);border-bottom:1px solid #c8c8c8;border-radius:4px 4px 0 0;padding:4px 10px;font-size:14px}
+.cat>p{margin:6px 10px;font-size:13px;color:var(--mute);line-height:1.35}
+.rec{border-top:1px dotted #bbb;padding:8px 10px}
+.rec>span{display:block}
+.rec .who{font-size:13px;font-weight:bold;color:#999}
+.rec .nm{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:1px 0;cursor:pointer;color:var(--pr);text-decoration:underline;font:bold 14px Verdana,Geneva,Tahoma,sans-serif}
+.rec .nm:hover{color:var(--cr)}
+@media (pointer:coarse){.rec .nm{min-height:44px}}
+.rec .mk,.rec .ft{font-size:13px;color:var(--mute);line-height:1.4}
+.rec .sc{font:bold 18px Arial,Helvetica,sans-serif;color:#222;margin:3px 0 1px}
+.rec .sc small{font:normal 13px Verdana,Geneva,sans-serif;color:var(--mute);margin-left:4px}
+.rec .fb{font-size:13px;color:#7a6400;background:#ffffe0;border:1px solid #e6db55;padding:2px 5px;margin:3px 0}
+.rec .hf{display:block;font-size:13px;overflow-wrap:anywhere;margin:2px 0}
+.rec.none{font-size:13px;color:#999}
+</style>
+<div class="band"><div class="wrap" id="tool">
+<form id="hw" autocomplete="off">
+  <div class="hd" style="margin:0">Your computer</div>
+  <div>
+    <label for="cpuf">Processor</label>
+    <select id="cpuf"></select>
+    <label for="cpum" class="sub">Model</label>
+    <select id="cpum"></select>
+    <div class="det-line" id="cpudet"></div>
+  </div>
+  <div>
+    <label for="gpu">Graphics card</label>
+    <select id="gpu"></select>
+    <div class="row2" id="gpurow">
+      <div><label for="gmem" class="sub">Video memory (VRAM)</label><select id="gmem"></select></div>
+      <div><label for="gcount" class="sub">How many</label><select id="gcount"><option value="1">1 card</option><option value="2">2 cards</option><option value="3">3 cards</option><option value="4">4 cards</option></select></div>
+    </div>
+    <div class="det-line" id="gpudet"></div>
+  </div>
+  <div>
+    <label for="ram" id="ramlab">System RAM</label>
+    <select id="ram"></select>
+    <div class="det-line" id="ramdet"></div>
+  </div>
+  <p id="sample">Example setup filled in. Replace it with yours.</p>
+  <details class="adv">
+    <summary>Advanced settings</summary>
+    <div class="g">
+      <div><label for="ctx">Context length</label><select id="ctx"><option value="4096">4K tokens</option><option value="8192" selected>8K tokens</option><option value="16384">16K tokens</option><option value="32768">32K tokens</option><option value="65536">64K tokens</option><option value="131072">128K tokens</option></select></div>
+      <div><label for="quant">Quantization</label><select id="quant"><option value="auto">Auto (best that fits)</option><option value="bf16">BF16 (none)</option><option value="q8">Q8_0</option><option value="q6">Q6_K</option><option value="q5">Q5_K_M</option><option value="q4">Q4_K_M</option><option value="q3">Q3_K_M</option><option value="q2">IQ2_M</option></select></div>
+      <div><label for="mts">RAM speed (MT/s)</label><input type="number" id="mts" inputmode="numeric" min="1000" max="12000" step="1"></div>
+      <div><label for="chn">Memory channels</label><input type="number" id="chn" inputmode="numeric" min="1" max="24" step="1"></div>
+      <div class="full"><label for="gbw">GPU memory bandwidth (GB/s)</label><input type="number" id="gbw" inputmode="decimal" min="10" max="10000" step="any"></div>
+      <label class="chk full" for="rais"><input type="checkbox" id="rais"> I've raised the GPU memory limit (unified-memory Macs and AMD Ryzen AI Max only)</label>
+      <p class="small full" style="margin:0">Leave a box empty to use the value worked out from your processor and card.</p>
+    </div>
+  </details>
+</form>
+
+<div id="res">
+  <h2 id="finding"></h2>
+  <div class="stats num" id="stats"></div>
+  <h3 class="rh">Recommended for this machine</h3>
+  <p class="small" style="margin:4px 0 0">For each category: the best American model, the best Chinese model, and the best model with an uncensored (abliterated) build, at Q4_K_M or better and at least 5 tokens per second where possible. Click a name for details.</p>
+  <div id="recs"></div>
+</div>
+</div></div>
+
+<style>
+.chead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.chead select{width:auto}
+#chart{width:100%;display:block;border:1px solid var(--line);background:#fff}
+#chart text{font-family:Verdana,Geneva,Tahoma,sans-serif;font-size:13px;fill:#666}
+#chart .lab{fill:#222;font-weight:bold;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+#chart .pt{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+</style>
+<div class="band"><div class="wrap" id="chartbox">
+<h2 class="sec">Score against memory needed</h2>
+<div class="chead">
+  <span class="small" id="cnote"></span>
+  <label class="chk" for="cy" style="align-items:center;margin:0">Score axis <select id="cy"></select></label>
+</div>
+<svg id="chart" role="img" aria-label="Scatter chart of model scores against the memory each model needs, with your GPU and RAM limits shaded"></svg>
+<div class="legend" id="legend"></div>
+</div></div>
+
+<style>
+.ctrl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:0 0 10px;padding:8px 10px;background:#f5f5f5;border:1px solid var(--line)}
+.ctrl>div{flex:1 1 180px}
+.ctrl .chk{flex:0 1 auto;align-items:center}
+table{border-collapse:collapse;width:100%}
+#tbl{border:1px solid #c8c8c8}
+th{font-size:13px;font-weight:bold;color:#222;text-align:left;padding:5px 8px;background:linear-gradient(#fafafa,#e4e4e4);border-bottom:1px solid #b5b5b5;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #e6e6e6;vertical-align:top;font-size:13px}
+tr.row:hover>td{background:#ffffe8}
+td.r,th.r{text-align:right}
+.mn{font-weight:bold;font-size:14px;color:#222}
+.mv{font-size:13px;color:var(--mute)}
+.badge{display:inline-block;font-size:13px;padding:0 5px;border:1px solid;border-radius:2px;white-space:nowrap}
+.t-gpu,.t-uni{background:#e3eaf8;border-color:#9fb3df;color:#24478f}
+.t-split,.t-unilim{background:#fff;border-color:#9fb3df;border-style:dashed;color:var(--pr)}
+.t-cpu{background:#f0f0f0;border-color:#c8c8c8;color:#555}
+.t-no{background:var(--crs);border-color:#e8a0a0;color:var(--cr)}
+.slow,.lq{color:var(--cr)}
+.sb{display:block;width:60px;height:4px;margin:4px 0 0 auto;background:#e6e6e6;overflow:hidden}
+.sb i{display:block;height:100%;background:var(--pr)}
+@media(max-width:760px){.sb{margin-left:0}}
+.grp td{background:#ffffe0;color:#555}
+.grp b{color:#222}
+.xb{min-width:24px;min-height:22px;border:1px solid #a5a5a5;background:linear-gradient(#fff,#e4e4e4);border-radius:3px;cursor:pointer;font-size:13px;line-height:1;color:#333}
+tr.open .xb{background:linear-gradient(#e4e4e4,#fff)}
+td.det{background:#fafafa;padding:12px;border-bottom:1px solid #c8c8c8}
+.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 24px}
+.dg>div:first-child{grid-column:1/-1}
+.dg h4{margin:0 0 4px;font-size:14px}
+.dg table{border:1px solid var(--line);background:#fff}
+.dg td,.dg th{padding:3px 6px}
+.dg p{margin:3px 0;font-size:13px}
+</style>
+<div class="band"><div class="wrap">
+<h2 class="sec" id="lhead">All models</h2>
+<div class="ctrl">
+  <div><label for="rank">Rank by</label><select id="rank"></select></div>
+  <div><label for="q">Search</label><input type="search" id="q" placeholder="Name or maker, e.g. Qwen, Gemma"></div>
+  <div><label for="show">Show</label><select id="show"><option value="fits">Models that fit</option><option value="ab">Models that fit, with an uncensored build</option><option value="all">All benchmarked open models</option></select></div>
+  <label class="chk" for="slow"><input type="checkbox" id="slow"> Hide very slow (under 2 tokens/s)</label>
+</div>
+<div class="scroll">
+<table class="stack num" id="tbl">
+<thead><tr><th>Model</th><th>Runs on</th><th>Quant · memory</th><th class="r">Speed</th><th class="r" id="th1">Intelligence Index</th><th class="r">GPQA Diamond</th><th class="r" id="th2"></th><th><span class="vh">Details</span></th></tr></thead>
+<tbody id="tb"></tbody>
+</table>
+</div>
+<p class="small" id="cnt"></p>
+</div></div>
+
+<style>
+#notes{border-top:1px solid var(--line);background:#fafafa;margin-top:8px}
+#notes .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 30px}
+#notes h3{font-size:14px;margin:12px 0 2px}
+#notes p{font-size:13px;color:#444;max-width:72ch;margin:4px 0}
+#notes code{font:13px "Courier New",Courier,monospace;background:#fff;border:1px solid var(--line);padding:0 3px}
+footer{font-size:13px;color:#888;text-align:center;border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
+</style>
+<div class="band" id="notes"><div class="wrap">
+<h2 class="sec">How the estimates work</h2>
+<div class="cols">
+<div>
+<h3>How the recommendations are picked</h3>
+<p>For each category the page takes the highest-scoring American model and the highest-scoring Chinese model that fit your machine at Q4_K_M or better and run at 5 tokens per second or more. If none does, it relaxes the speed, then the quantization. Knowledge work uses AA-Briefcase, an Elo rating from Artificial Analysis' agentic business-task benchmark, so only the gaps between models mean anything. Coding uses Terminal-Bench 4.1. Overall uses the Intelligence Index v5.1. When no model from a country has the main score and fits, the pick says so and ranks by the nearest older benchmark instead: GDPval-AA, Terminal-Bench Hard or LiveCodeBench, and GPQA Diamond.</p>
+<p>The uncensored picks are community builds on Hugging Face with the model's refusals removed, usually by abliteration (editing the refusal direction out of the weights) or the Heretic tool. Artificial Analysis doesn't test these builds, so the score shown is the original model's, and abliterated builds usually score a little lower. The page only links builds whose name shows they're a straight uncensored copy of the original rather than a retrained merge, and takes the most-downloaded of those (Hugging Face, checked 19 December 2026). Community builds aren't vetted, so read the model card before you use one.</p>
+<p>Country means where the developer is based. American fine-tunes of Chinese base models (INTELLECT-3, Cogito v2.1, R1 1776) aren't counted as American. Models from elsewhere, such as Mistral (France), Cohere (Canada) or LG (Korea), stay in the full list but aren't among the picks.</p>
+<h3>Scores come from Artificial Analysis</h3>
+<p>Every score is Artificial Analysis' own measurement of the full-precision model, usually through an API provider. A quantized copy on your machine will usually score a little lower. The drop is small at Q5 and above, still modest at Q4_K_M, and clear at Q3 and below.</p>
+<p>The <b>Intelligence Index v5.1</b> is Artificial Analysis' current headline score. It is built from agentic and knowledge-work tests, so its numbers run lower than older benchmarks. Only the newest models have it. Most smaller models were measured on Artificial Analysis' earlier benchmarks, so when you rank by the Index, models without it are listed after, ranked by GPQA Diamond.</p>
+<p>Several of the older benchmarks are marked legacy by Artificial Analysis: Humanity's Last Exam, LiveCodeBench, AA-LCR, τ²-Bench Telecom, Terminal-Bench Hard and AIME 2025. They still compare older models fairly against each other.</p>
+<h3>Memory needed</h3>
+<p>Weights at the chosen quantization (bits per weight as used in llama.cpp GGUF files), plus the KV cache for your context length, plus about 1 GB for the runtime. The KV cache size is estimated from model size because layer layouts differ. Many newer hybrid and linear-attention models need less, so long-context numbers err on the high side.</p>
+</div>
+<div>
+<h3>Speed</h3>
+<p>Writing each token means reading the model's active weights from memory once, so speed is roughly memory bandwidth divided by bytes per token, at 55–70% efficiency. Mixture-of-experts models (shown as "35B, 3B active") only read their active parameters, so they run far faster than their size suggests, but still need memory for every parameter. When a model spills from GPU into system RAM, the RAM part sets the pace. Prompt processing time is not included. Real numbers vary with the runtime (llama.cpp, Ollama, LM Studio, MLX, vLLM) and drivers, by perhaps ±30%.</p>
+<h3>Unified memory</h3>
+<p>On Apple Silicon, macOS lets the GPU use about two thirds of memory on machines with 36 GB or less and about three quarters above that. You can raise it, for example <code>sudo sysctl iogpu.wired_limit_mb=57344</code> on a 64 GB Mac. Ryzen AI Max systems set GPU memory in the BIOS or driver. Tick the box under Advanced settings once you have raised it.</p>
+<h3>Hardware figures</h3>
+<p>Memory and bandwidth for each processor and card are the makers' published specs. System RAM bandwidth is channels × 8 bytes × speed in MT/s. If your RAM runs slower or faster than the default shown, enter it under Advanced settings.</p>
+</div>
+</div>
+<footer>
+<p>Model scores, parameter counts, licenses and links: <a href="https://artificialanalysis.ai/leaderboards/models">Artificial Analysis</a>, snapshot of 19 December 2026 (151 open-weight models with at least one score). Each model links to its page there for current numbers. Uncensored builds: Hugging Face, checked the same day.</p>
+</footer>
+</div></div>
+
+<script>
+{
+const M = [{"s":"gemma-3-270m","n":"Gemma 3 270M","c":"Google","p":0.268,"v":[{"l":"","r":0,"sc":{"hle":3.6,"lcr":0,"tbh":0,"t2":9.1,"gpqa":22.4,"ifb":12.1,"lcb":0.3,"aime":2.3}}],"a":null,"lic":"Gemma license","hf":"https://huggingface.co/google/gemma-3-270m","open":1,"d":"2025-08-14","ctx":32000,"ab":{"id":"AJ-Gonzalez/gemma-3-270m-it-heretic","n":21}},{"s":"granite-4-0-h-350m","n":"Granite 4.0 H 350M","c":"IBM","p":0.34,"v":[{"l":"","r":0,"sc":{"hle":6.4,"lcr":0,"tbh":0,"t2":14.6,"gpqa":25.7,"ifb":17.6,"lcb":1.9,"aime":1.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.0-h-350m","open":1,"d":"2025-10-28","ctx":32768},{"s":"granite-4-0-350m","n":"Granite 4.0 350M","c":"IBM","p":0.35,"v":[{"l":"","r":0,"sc":{"hle":5.5,"lcr":0,"tbh":0,"t2":13.2,"gpqa":26.1,"ifb":15.9,"lcb":2.4,"aime":0}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.0-350m","open":1,"d":"2025-10-28","ctx":32768,"ab":{"id":"mradermacher/Granite-4.0-350m-gabliterated-i1-GGUF","n":7}},{"s":"qwen3-5-0-8b","n":"Qwen3.5 0.8B","c":"Alibaba","p":0.873,"v":[{"l":"Non-reasoning","r":0,"sc":{"gdp":-360,"mmmu":25.7,"hle":5.1,"lcr":8.0,"tbh":0,"t2":65.2,"gpqa":23.6,"ifb":21.6}},{"l":"Reasoning","r":1,"sc":{"gdp":-379,"mmmu":25.8,"hle":1.1,"lcr":9.0,"tbh":0,"t2":47.7,"gpqa":11.1,"ifb":21.5}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3.5-0.8B","open":1,"d":"2026-03-02","ctx":262144,"ab":{"id":"mradermacher/Huihui-Qwen3.5-0.8B-abliterated-GGUF","n":125}},{"s":"k2-horizon-0-9b","n":"K2 Horizon 0.9B","c":"Institute of Foundation Models","p":0.9,"v":[{"l":"","r":1,"sc":{"bc":0,"fc2":0,"hled":6.0,"tb41":0,"gdp":-400,"hle":5.4,"lcr":6.3,"gpqa":29.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/IFM/K2-Horizon-0.9B","open":1,"d":"2026-09-03","ctx":131072,"ab":{"id":"mradermacher/K2-Horizon-0.9B-heretic-i1-GGUF","n":4}},{"s":"minicpm5-1b","n":"MiniCPM5-1B","c":"OpenBMB","p":1,"v":[{"l":"Reasoning","r":1,"sc":{"hle":6.5,"lcr":6.0,"tbh":0,"t2":81.0,"gpqa":27.8,"ifb":49.3}},{"l":"Non-reasoning","r":0,"sc":{"hle":4.5,"lcr":5.0,"tbh":0,"t2":82.5,"gpqa":26.9,"ifb":35.2}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/openbmb/MiniCPM5-1B","open":1,"d":"2026-05-25","ctx":128000,"ab":{"id":"tinyopsec/Huihui-MiniCPM5-1B-abliterated-GGUF","n":43}},{"s":"lfm2-5-1-2b-instruct","n":"LFM2.5-1.2B-Instruct","c":"Liquid AI","p":1.17,"v":[{"l":"","r":0,"sc":{"hle":6.7,"lcr":0,"tbh":0,"t2":10.8,"gpqa":32.6,"ifb":43.8}}],"a":null,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM2.5-1.2B-Instruct","open":0,"d":"2026-01-05","ctx":32000,"ab":{"id":"mradermacher/Huihui-LFM2.5-1.2B-Instruct-abliterated-GGUF","n":34}},{"s":"lfm2-5-1-2b-thinking","n":"LFM2.5-1.2B-Thinking","c":"Liquid AI","p":1.17,"v":[{"l":"","r":1,"sc":{"hle":6.2,"lcr":0,"tbh":0,"t2":19.6,"gpqa":33.9,"ifb":41.8}}],"a":null,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM2.5-1.2B-Thinking","open":0,"d":"2026-01-20","ctx":32000,"ab":{"id":"mradermacher/Huihui-LFM2.5-1.2B-Thinking-abliterated-i1-GGUF","n":32}},{"s":"exaone-4-0-1-2b","n":"Exaone 4.0 1.2B","c":"LG AI Research","p":1.28,"v":[{"l":"Reasoning","r":1,"sc":{"hle":6.0,"lcr":0,"tbh":0,"t2":16.4,"gpqa":51.5,"ifb":23.0,"lcb":51.6,"aime":50.3}},{"l":"Non-reasoning","r":0,"sc":{"hle":5.7,"lcr":0,"tbh":0,"t2":20.5,"gpqa":42.4,"ifb":25.3,"lcb":29.3,"aime":24.0}}],"a":null,"lic":"EXAONE AI Model License Agreement 1.2 - NC","hf":"https://huggingface.co/LGAI-EXAONE/EXAONE-4.0-1.2B","open":0,"d":"2025-07-15","ctx":64000,"ab":{"id":"mradermacher/EXAONE-4.0-1.2B-abliterated-GGUF","n":6}},{"s":"minicpm-v-4-6-1-3b","n":"MiniCPM-V 4.6 1.3B","c":"OpenBMB","p":1.3,"v":[{"l":"","r":0,"sc":{"gdp":-360,"mmmu":37.9,"hle":5.1,"lcr":7.0,"tbh":0,"t2":87.7,"gpqa":30.5,"ifb":26.7}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/openbmb/MiniCPM-V-4.6","open":1,"d":"2026-05-11","ctx":262000,"ab":{"id":"mradermacher/Huihui-MiniCPM-V-4.6-abliterated-GGUF","n":36}},{"s":"granite-4-0-h-nano-1b","n":"Granite 4.0 H 1B","c":"IBM","p":1.5,"v":[{"l":"","r":0,"sc":{"hle":5.0,"lcr":7.0,"tbh":0,"t2":19.6,"gpqa":26.3,"ifb":26.2,"lcb":11.5,"aime":6.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.0-h-1b","open":1,"d":"2025-10-28","ctx":128000,"ab":{"id":"mradermacher/granite-4.0-h-1b-heretic-i1-GGUF","n":5}},{"s":"lfm2-5-vl-1-6b","n":"LFM2.5-VL-1.6B","c":"Liquid AI","p":1.6,"v":[{"l":"","r":0,"sc":{"mmmu":26.5,"hle":5.1,"lcr":0,"tbh":0,"t2":8.5,"gpqa":28.9,"ifb":33.1}}],"a":null,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM2.5-VL-1.6B","open":0,"d":"2026-01-05","ctx":32000,"ab":{"id":"FadedRedStar/LFM2.5-VL-1.6B-heretic-GGUF","n":3}},{"s":"lfm3-1-7b","n":"LFM3-1.7B","c":"Liquid AI","p":1.73,"v":[{"l":"","r":1,"sc":{"bc":232,"fc2":0,"hled":3.8,"tb41":0}}],"a":null,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM3-1.7B","open":0,"d":"2026-10-27","ctx":262144,"ab":{"id":"AtomicChat/LFM3-1.7B-Uncensored-GGUF","n":125}},{"s":"lfm3-vl-2b","n":"LFM3-VL-2B","c":"Liquid AI","p":1.92,"v":[{"l":"","r":1,"sc":{"bc":0,"fc2":0,"hled":4.6,"tb41":0,"mmmu":47.5}}],"a":null,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM3-VL-2B","open":0,"d":"2026-10-27","ctx":128000,"ab":{"id":"mradermacher/LFM3-VL-2B-heretic-i1-GGUF","n":39}},{"s":"qwen3-5-2b","n":"Qwen3.5 2B","c":"Alibaba","p":2.27,"v":[{"l":"Reasoning","r":1,"sc":{"gdp":-36,"mmmu":43.0,"hle":2.6,"lcr":21.0,"tbh":3.8,"t2":69.0,"gpqa":45.6,"ifb":31.5}},{"l":"Non-reasoning","r":0,"sc":{"gdp":-357,"mmmu":42.7,"hle":5.0,"lcr":14.0,"tbh":3.8,"t2":81.6,"gpqa":43.8,"ifb":29.1}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3.5-2B","open":1,"d":"2026-03-02","ctx":262144,"ab":{"id":"mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF","n":136}},{"s":"minicpm5-2b","n":"MiniCPM5-2B","c":"OpenBMB","p":2.6,"v":[{"l":"","r":1,"sc":{"bc":432,"hled":3.8,"tb41":0,"gdp":717,"hle":8.9,"lcr":59.3,"gpqa":70.2}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/openbmb/MiniCPM5-2B","open":1,"d":"2026-09-07","ctx":131072,"ab":{"id":"Abiray/MiniCPM5-2B-heretic-abliterated-GGUF","n":66}},{"s":"lfm2-5-2-6b","n":"LFM2.5-2.6B","c":"Liquid AI","p":2.7,"v":[{"l":"","r":1,"sc":{"gdp":2,"hle":6.2,"lcr":5.7,"gpqa":55.8}}],"a":null,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM2.5-2.6B","open":0,"d":"2026-08-04","ctx":128000,"ab":{"id":"Abiray/LFM2.5-2.6B-Heretic-Abliterated-GGUF","n":54}},{"s":"granite-4-2-3b","n":"Granite 4.2 3B","c":"IBM","p":3,"v":[{"l":"","r":1,"sc":{"bc":107,"hled":2.9,"tb41":0,"gdp":212,"hle":6.6,"lcr":24.3,"gpqa":55.9}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.2-3b","open":1,"d":"2026-08-25","ctx":131072,"ab":{"id":"mradermacher/granite-4.2-3b-abliterated-i1-GGUF","n":26}},{"s":"granite-4-0-micro","n":"Granite 4.0 Micro","c":"IBM","p":3,"v":[{"l":"","r":0,"sc":{"hle":5.0,"lcr":7.0,"tbh":1.5,"t2":12.6,"gpqa":33.6,"ifb":24.8,"lcb":18.0,"aime":6.0}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.0-micro","open":1,"d":"2025-09-22","ctx":128000,"ab":{"id":"mradermacher/granite-4.0-micro-heretic-uncensored-i1-GGUF","n":12}},{"s":"g9v3-3b","n":"G9v3-3B","c":"AI9Stars","p":3,"v":[{"l":"","r":1,"sc":{"hle":4.5,"lcr":41.3,"gpqa":43.8}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ai9stars/G9v3-3B","open":1,"d":"2026-07-23","ctx":131072,"ab":{"id":"Vortecks/G9v3-3B-Heretic-Abliterated-GGUF","n":7}},{"s":"ministral-3-3b","n":"Ministral 3 3B","c":"Mistral","p":3,"v":[{"l":"","r":0,"sc":{"bc":0,"hled":5.1,"tb41":0,"gdp":39,"mmmu":38.1,"hle":5.4,"lcr":17.0,"tbh":0,"t2":24.9,"gpqa":35.8,"ifb":26.8,"lcb":24.7,"aime":22.0}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/mistralai/Ministral-3-3B-Instruct-2512","open":1,"d":"2025-12-02","ctx":256000,"ab":{"id":"Akicou/Ministral-3-3B-Instruct-2512-BF16-Heretic-GGUF","n":19}},{"s":"jamba-reasoning-3b","n":"Jamba Reasoning 3B","c":"AI21 Labs","p":3,"v":[{"l":"","r":1,"sc":{"hle":3.8,"lcr":6.3,"tbh":0.8,"t2":15.8,"gpqa":33.3,"ifb":52.4,"lcb":21.0,"aime":10.7}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ai21labs/AI21-Jamba-Reasoning-3B","open":1,"d":"2025-10-08","ctx":262000,"ab":{"id":"mradermacher/AI21-Jamba-Reasoning-3B-heretic-i1-GGUF","n":3}},{"s":"tiny-aya-global","n":"Tiny Aya Global","c":"Cohere","p":3.35,"v":[{"l":"","r":0,"sc":{"hle":5.2,"lcr":0,"tbh":0,"t2":0,"gpqa":30.5,"ifb":20.1}}],"a":null,"lic":"Cc By Nc 4.0","hf":"https://huggingface.co/CohereLabs/tiny-aya-global","open":0,"d":"2026-02-17","ctx":8192},{"s":"k2-horizon-3-7b","n":"K2 Horizon 3.7B","c":"Institute of Foundation Models","p":3.7,"v":[{"l":"","r":1,"sc":{"bc":797,"fc2":0.9,"hled":5.1,"tb41":0,"gdp":892,"hle":13.9,"lcr":62.3,"gpqa":69.2}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/IFM/K2-Horizon-3.7B","open":1,"d":"2026-09-03","ctx":524288,"ab":{"id":"mradermacher/K2-Horizon-3.7B-heretic-i1-GGUF","n":8}},{"s":"phi-4-mini","n":"Phi-4 Mini Instruct","c":"Microsoft","p":3.84,"v":[{"l":"","r":0,"sc":{"gdp":-399,"hle":4.5,"lcr":15.3,"tbh":0,"t2":8.2,"gpqa":33.1,"ifb":21.1,"lcb":12.6,"aime":6.7}}],"a":null,"lic":"MIT","hf":"https://huggingface.co/microsoft/Phi-4-mini-instruct","open":1,"d":"2025-02-26","ctx":128000,"ab":{"id":"Melvin56/Phi-4-mini-instruct-abliterated-GGUF","n":24}},{"s":"nvidia-nemotron-3-nano-4b","n":"NVIDIA Nemotron 3 Nano 4B","c":"NVIDIA","p":3.97,"v":[{"l":"","r":1,"sc":{"bc":0,"fc2":0,"hled":2.8,"tb41":0,"gdp":-49,"hle":4.9,"lcr":21.7,"tbh":6.8,"t2":28.1,"gpqa":51.3,"ifb":58.2}}],"a":null,"lic":"Nvidia Nemotron Open Model License","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-4B-BF16","open":1,"d":"2026-03-16","ctx":262000,"ab":{"id":"MuXodious/NVIDIA-Nemotron-3-Nano-4B-BF16-heretic","n":1}},{"s":"nanbeige4-3-3b","n":"Nanbeige4.3-3B","c":"Nanbeige","p":4.17,"v":[{"l":"","r":1,"sc":{"bc":893,"fc2":3.9,"hled":11.5,"tb41":9.6}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/Nanbeige/Nanbeige4.3-3B","open":1,"d":"2026-12-10","ctx":524288,"ab":{"id":"barozp/Nanbeige4.3-3B-Uncensored-GGUF","n":35}},{"s":"qwen3-5-4b","n":"Qwen3.5 4B","c":"Alibaba","p":4.66,"v":[{"l":"Reasoning","r":1,"sc":{"mmmu":65.4,"hle":9.9,"lcr":63.0,"tbh":18.2,"t2":92.1,"gpqa":77.1,"ifb":52.0}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":62.1,"hle":8.0,"lcr":34.7,"tbh":11.4,"t2":87.7,"gpqa":71.2,"ifb":33.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3.5-4B","open":1,"d":"2026-03-02","ctx":262144,"ab":{"id":"mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF","n":218}},{"s":"gemma-4-e2b","n":"Gemma 4 E2B","c":"Google","p":5.1,"v":[{"l":"Reasoning","r":1,"sc":{"gdp":-178,"mmmu":44.6,"hle":4.8,"lcr":16.3,"tbh":3.0,"t2":20.8,"gpqa":43.3,"ifb":38.0}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":41.8,"hle":4.7,"lcr":16.3,"tbh":2.3,"t2":22.2,"gpqa":40.5,"ifb":33.6}}],"a":2.3,"lic":"Apache 2.0","hf":"https://huggingface.co/google/gemma-4-E2B-it","open":1,"d":"2026-04-02","ctx":128000,"ab":{"id":"JMingo/gemma-4-E2B-it-ultra-uncensored-heretic-UD-GGUF","n":178}},{"s":"phi-4-multimodal","n":"Phi-4 Multimodal Instruct","c":"Microsoft","p":5.6,"v":[{"l":"","r":0,"sc":{"mmmu":14.5,"hle":5.0,"gpqa":31.5,"lcb":13.1}}],"a":null,"lic":"MIT","hf":"https://huggingface.co/microsoft/Phi-4-multimodal-instruct","open":1,"d":"2025-02-26","ctx":128000,"ab":{"id":"huihui-ai/Phi-4-multimodal-instruct-abliterated","n":3}},{"s":"k2-horizon-7b","n":"K2 Horizon 7B","c":"Institute of Foundation Models","p":7,"v":[{"l":"","r":1,"sc":{"bc":1013,"fc2":1.2,"hled":5.6,"tb41":1.0,"gdp":1026,"hle":18.2,"lcr":69.7,"gpqa":75.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/IFM/K2-Horizon-7B","open":1,"d":"2026-09-03","ctx":524288,"ab":{"id":"mradermacher/K2-Horizon-7B-heretic-i1-GGUF","n":9}},{"s":"olmo-3-7b-think","n":"Olmo 3 7B Think","c":"Allen Institute for AI","p":7,"v":[{"l":"","r":1,"sc":{"hle":6.0,"lcr":0,"tbh":0.8,"t2":0,"gpqa":51.6,"ifb":41.5,"lcb":61.7,"aime":70.7}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/allenai/Olmo-3-7B-Think","open":1,"d":"2025-11-20","ctx":65536,"ab":{"id":"mradermacher/Olmo-3-7B-Think-heretic-i1-GGUF","n":4}},{"s":"olmo-3-7b-instruct","n":"Olmo 3 7B Instruct","c":"Allen Institute for AI","p":7,"v":[{"l":"","r":0,"sc":{"hle":5.8,"lcr":0,"tbh":0,"t2":12.6,"gpqa":40.0,"ifb":32.8,"lcb":26.6,"aime":41.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/allenai/Olmo-3-7B-Instruct","open":1,"d":"2025-11-20","ctx":65536,"ab":{"id":"mradermacher/Olmo-3-7B-Instruct-Heretic-i1-GGUF","n":15}},{"s":"falcon-h1r-7b","n":"Falcon-H1R-7B","c":"TII UAE","p":7,"v":[{"l":"","r":1,"sc":{"hle":11.0,"lcr":11.0,"tbh":2.3,"t2":27.8,"gpqa":66.1,"ifb":54.4,"lcb":72.4,"aime":80.0}}],"a":null,"lic":"Falcon Mamba 7B TII License Version 1.0","hf":"https://huggingface.co/tiiuae/Falcon-H1R-7B","open":1,"d":"2026-01-04","ctx":256000,"ab":{"id":"mradermacher/Falcon-H1R-7B-Heretic-V2-i1-GGUF","n":8}},{"s":"ling-3-0-tiny","n":"Ling 3.0 Tiny","c":"InclusionAI","p":7.9,"v":[{"l":"","r":1,"sc":{"bc":483,"tb41":0,"gdp":571,"hle":9.3,"lcr":60.3,"gpqa":73.4}}],"a":1.3,"lic":"MIT","hf":"https://huggingface.co/inclusionAI/Ling-3.0-tiny-int4","open":1,"d":"2026-08-06","ctx":262144},{"s":"nemotron-3-5-bolt-e4b-q4km","n":"Nemotron 3.5 Bolt E4B (Q4_K_M)","c":"NVIDIA","p":8,"v":[{"l":"64K Context","r":1,"sc":{"gpqa":55.8,"ifb":57.8}}],"a":4.0,"lic":"OpenMDW-1.1","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB","open":1,"d":"2026-10-23","ctx":131072},{"s":"gemma-4-e4b","n":"Gemma 4 E4B","c":"Google","p":8,"v":[{"l":"Reasoning","r":1,"sc":{"bc":0,"fc2":0,"hled":3.7,"tb41":0,"gdp":-27,"mmmu":51.4,"hle":3.8,"lcr":32.0,"tbh":8.3,"t2":20.8,"gpqa":57.6,"ifb":44.2}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":51.2,"hle":4.8,"lcr":24.0,"tbh":7.6,"t2":26.0,"gpqa":54.9,"ifb":40.5}}],"a":4.5,"lic":"Apache 2.0","hf":"https://huggingface.co/google/gemma-4-E4B-it","open":1,"d":"2026-04-03","ctx":128000,"ab":{"id":"llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF","n":241}},{"s":"nemotron-3-5-bolt-e4b-4gb","n":"Nemotron 3.5 Bolt E4B 4GB","c":"NVIDIA","p":8,"v":[{"l":"Reasoning","r":1,"sc":{"ifb":61.1}}],"a":4.0,"lic":"OpenMDW-1.1","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB","open":1,"d":"2026-10-23","ctx":131072},{"s":"apertus-8b-instruct","n":"Apertus 8B Instruct","c":"Swiss AI Initiative","p":8,"v":[{"l":"","r":0,"sc":{"hle":5.0,"lcr":0,"tbh":0,"t2":11.4,"gpqa":25.6,"ifb":22.4}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/swiss-ai/Apertus-8B-Instruct-2509","open":1,"d":"2025-09-02","ctx":65536,"ab":{"id":"mradermacher/Apertus-8B-Instruct-2509-Heretic-i1-GGUF","n":7}},{"s":"ministral-3-8b","n":"Ministral 3 8B","c":"Mistral","p":8,"v":[{"l":"","r":0,"sc":{"bc":88,"hled":4.4,"tb41":0,"gdp":224,"mmmu":46.0,"hle":4.3,"lcr":25.7,"tbh":4.5,"t2":26.6,"gpqa":47.1,"ifb":29.1,"lcb":30.3,"aime":31.7}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/mistralai/Ministral-3-8B-Instruct-2512","open":1,"d":"2025-12-02","ctx":256000,"ab":{"id":"mradermacher/Ministral-3-8B-Instruct-2512-BF16-abliterated-GGUF","n":7}},{"s":"granite-4-2-8b","n":"Granite 4.2 8B","c":"IBM","p":8,"v":[{"l":"","r":1,"sc":{"bc":319,"hled":4.0,"tb41":0,"gdp":501,"hle":9.7,"lcr":45.0,"gpqa":63.1}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.2-8b","open":1,"d":"2026-08-25","ctx":131072,"ab":{"id":"mradermacher/granite-4.2-8b-abliterated-i1-GGUF","n":14}},{"s":"deephermes-3-llama-3-1-8b-preview","n":"DeepHermes 3 - Llama-3.1 8B Preview","c":"Nous Research","p":8,"v":[{"l":"Non-reasoning","r":0,"sc":{"hle":4.3,"gpqa":27.0,"lcb":8.5}}],"a":null,"lic":"LLAMA 3.1 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/NousResearch/DeepHermes-3-Llama-3-8B-Preview","open":0,"d":"2025-02-13","ctx":128000,"ab":{"id":"mradermacher/DeepHermes-3-Llama-3-8B-Preview-Heretic-i1-GGUF","n":9}},{"s":"molmo-7b-d","n":"Molmo 7B-D","c":"Allen Institute for AI","p":8.02,"v":[{"l":"","r":0,"sc":{"mmmu":24.5,"hle":5.1,"lcr":0,"tbh":0,"t2":0,"gpqa":24.0,"ifb":19.7,"lcb":3.9,"aime":0}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/allenai/Molmo-7B-D-0924","open":1,"d":"2024-09-25","ctx":4096},{"s":"lfm2-5-8b-a1b","n":"LFM2.5-8B-A1B","c":"Liquid AI","p":8.3,"v":[{"l":"","r":1,"sc":{"hle":6.9,"lcr":0,"tbh":4.5,"t2":16.1,"gpqa":51.3,"ifb":55.6}}],"a":1.5,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM2.5-8B-A1B","open":0,"d":"2026-05-28","ctx":32768,"ab":{"id":"mradermacher/Huihui-LFM2.5-8B-A1B-abliterated-i1-GGUF","n":64}},{"s":"molmo2-8b","n":"Molmo2-8B","c":"Allen Institute for AI","p":8.66,"v":[{"l":"","r":0,"sc":{"mmmu":37.5,"hle":4.3,"lcr":0,"tbh":0,"t2":0,"gpqa":42.5,"ifb":26.9}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/allenai/Molmo2-8B","open":1,"d":"2025-12-11","ctx":36864},{"s":"nvidia-nemotron-nano-9b-v2","n":"NVIDIA Nemotron Nano 9B V2","c":"NVIDIA","p":9,"v":[{"l":"Reasoning","r":1,"sc":{"hle":4.9,"lcr":22.7,"tbh":1.5,"t2":21.9,"gpqa":57.0,"ifb":27.6,"lcb":72.4,"aime":69.7}},{"l":"Non-reasoning","r":0,"sc":{"hle":4.6,"lcr":24.0,"tbh":0.8,"t2":23.4,"gpqa":55.7,"ifb":27.1,"lcb":70.1,"aime":62.3}}],"a":null,"lic":"NVIDIA Open Model License Agreement","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-9B-v2","open":1,"d":"2025-08-18","ctx":131072,"ab":{"id":"mradermacher/Huihui-NVIDIA-Nemotron-Nano-9B-v2-abliterated-i1-GGUF","n":3}},{"s":"qwen3-5-9b","n":"Qwen3.5 9B","c":"Alibaba","p":9.65,"v":[{"l":"Reasoning","r":1,"sc":{"bc":353,"hled":4.8,"tb41":0.5,"gdp":429,"mmmu":69.2,"hle":14.9,"lcr":70.0,"tbh":24.2,"t2":86.8,"gpqa":80.6,"ifb":66.7}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":66.8,"hle":9.4,"lcr":46.0,"tbh":18.2,"t2":85.1,"gpqa":78.6,"ifb":37.8}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3.5-9B","open":1,"d":"2026-03-02","ctx":262144,"ab":{"id":"mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF","n":398}},{"s":"step3-vl-10b","n":"Step3 VL 10B","c":"StepFun","p":10.2,"v":[{"l":"","r":1,"sc":{"mmmu":64.0,"hle":10.8,"lcr":0,"tbh":5.3,"t2":16.1,"gpqa":69.0,"ifb":50.2}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/stepfun-ai/Step3-VL-10B","open":1,"d":"2026-01-20","ctx":65536,"ab":{"id":"2lains/Huihui-Step3-VL-10B-abliterated-GGUF","n":7}},{"s":"llama-3-2-instruct-11b-vision","n":"Llama 3.2 Instruct 11B (Vision)","c":"Meta","p":11,"v":[{"l":"","r":0,"sc":{"mmmu":29.3,"hle":5.5,"lcr":12.7,"tbh":0.8,"t2":14.6,"gpqa":22.1,"ifb":30.4,"lcb":11.0,"aime":1.7}}],"a":null,"lic":"LLAMA 3.2 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/meta-llama/Llama-3.2-11B-Vision-Instruct","open":0,"d":"2024-09-25","ctx":128000,"ab":{"id":"mlx-community/Llama-3.2-11B-Vision-Instruct-abliterated","n":8}},{"s":"gemma-4-12b","n":"Gemma 4 12B","c":"Google","p":12,"v":[{"l":"Reasoning","r":1,"sc":{"bc":261,"fc2":0,"hled":5.2,"tb41":0,"gdp":437,"mmmu":69.7,"hle":15.7,"lcr":63.7,"tbh":18.2,"t2":36.3,"gpqa":75.3,"ifb":73.5}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":62.0,"hle":6.3,"lcr":35.0,"tbh":11.4,"t2":31.9,"gpqa":66.1,"ifb":45.2}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/google/gemma-4-12B-it","open":1,"d":"2026-06-03","ctx":262144,"ab":{"id":"zaakirio/gemma-4-12b-it-uncensored-GGUF","n":214}},{"s":"nvidia-nemotron-nano-12b-v2-vl","n":"NVIDIA Nemotron Nano 12B v2 VL","c":"NVIDIA","p":13.2,"v":[{"l":"Reasoning","r":1,"sc":{"mmmu":52.9,"hle":5.5,"lcr":41.0,"tbh":4.5,"t2":21.3,"gpqa":57.2,"ifb":31.9,"lcb":69.4,"aime":75.0}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":44.5,"hle":4.3,"lcr":20.7,"tbh":0,"t2":19.3,"gpqa":43.9,"ifb":25.9,"lcb":34.5,"aime":26.7}}],"a":null,"lic":"Nvidia Open Model License","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-Nano-12B-v2-VL-BF16","open":1,"d":"2025-10-28","ctx":128000},{"s":"ministral-3-14b","n":"Ministral 3 14B","c":"Mistral","p":14,"v":[{"l":"","r":0,"sc":{"bc":140,"hled":4.4,"tb41":0,"gdp":257,"mmmu":49.8,"hle":4.6,"lcr":26.3,"tbh":4.5,"t2":27.2,"gpqa":57.2,"ifb":32.0,"lcb":35.1,"aime":30.0}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/mistralai/Ministral-3-14B-Instruct-2512","open":1,"d":"2025-12-02","ctx":256000,"ab":{"id":"mradermacher/Ministral-3-14B-Instruct-2512-BF16-abliterated-i1-GGUF","n":10}},{"s":"phi-4","n":"Phi-4","c":"Microsoft","p":14,"v":[{"l":"","r":0,"sc":{"hle":3.8,"lcr":0,"tbh":3.8,"t2":0,"gpqa":57.5,"ifb":23.5,"lcb":23.1,"aime":18.0}}],"a":null,"lic":"MIT","hf":"https://huggingface.co/microsoft/phi-4","open":1,"d":"2024-12-12","ctx":16000,"ab":{"id":"mradermacher/phi-4-abliterated-GGUF","n":44}},{"s":"minicpm5-15b-a2-5b","n":"MiniCPM5-15B-A2.5B","c":"OpenBMB","p":15,"v":[{"l":"","r":1,"sc":{"bc":792,"fc2":2.8,"hled":8.2,"tb41":0}}],"a":2.77,"lic":"Apache 2.0","hf":"https://huggingface.co/openbmb/MiniCPM5-15B-A2.5B","open":1,"d":"2026-12-03","ctx":524288,"ab":{"id":"AtomicChat/MiniCPM5-15B-A2.5B-Uncensored-GGUF","n":20}},{"s":"apriel-v1-6-15b-thinker","n":"Apriel-v1.6-15B-Thinker","c":"ServiceNow","p":15,"v":[{"l":"","r":1,"sc":{"hle":10.8,"tbh":14.4,"t2":69.3,"gpqa":73.3,"ifb":69.1,"lcb":80.7,"aime":88.0}}],"a":null,"lic":"MIT","hf":"https://huggingface.co/ServiceNow-AI/Apriel-1.6-15b-Thinker","open":1,"d":"2025-11-25","ctx":128000,"ab":{"id":"mradermacher/Apriel-1.6-15b-Thinker-heretic-i1-GGUF","n":3}},{"s":"gpt-oss-20b","n":"gpt-oss-20b","c":"OpenAI","p":21,"v":[{"l":"High","r":1,"sc":{"bc":0,"hled":4.8,"tb41":0,"gdp":350,"hle":11.0,"lcr":34.7,"tbh":10.6,"t2":60.2,"gpqa":68.8,"ifb":65.1,"lcb":77.7,"aime":89.3}},{"l":"Low","r":1,"sc":{"hle":5.3,"lcr":31.0,"tbh":4.5,"t2":50.3,"gpqa":61.1,"ifb":57.8,"lcb":65.2,"aime":62.3}}],"a":3.6,"lic":"Apache 2.0","hf":"https://huggingface.co/openai/gpt-oss-20b","open":1,"d":"2025-08-05","ctx":131072,"ab":{"id":"huihui-ai/Huihui-gpt-oss-20b-BF16-abliterated","n":155}},{"s":"tri-21b-think-v0-5","n":"Tri-21B-Think","c":"Trillion Labs","p":21,"v":[{"l":"","r":1,"sc":{"hle":5.9,"lcr":15.7,"tbh":0.8,"t2":81.0,"gpqa":60.1,"ifb":54.6}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/trillionlabs/Tri-21B-Think","open":1,"d":"2026-02-10","ctx":32000},{"s":"reka-flash-3","n":"Reka Flash 3","c":"Reka AI","p":21,"v":[{"l":"","r":1,"sc":{"hle":4.4,"lcr":0,"tbh":0,"t2":0,"gpqa":52.9,"ifb":30.4,"lcb":43.5,"aime":33.7}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/RekaAI/reka-flash-3","open":1,"d":"2025-03-10","ctx":128000},{"s":"lfm2-24b-a2b","n":"LFM2 24B A2B","c":"Liquid AI","p":23.8,"v":[{"l":"","r":0,"sc":{"hle":4.2,"lcr":0,"tbh":0,"t2":11.1,"gpqa":47.4,"ifb":45.9}}],"a":2.3,"lic":"lfm 1.0","hf":"https://huggingface.co/LiquidAI/LFM2-24B-A2B","open":0,"d":"2026-02-25","ctx":32768,"ab":{"id":"mradermacher/Huihui-LFM2-24B-A2B-abliterated-i1-GGUF","n":15}},{"s":"magistral-small-2509","n":"Magistral Small 1.2","c":"Mistral","p":24,"v":[{"l":"","r":1,"sc":{"gdp":14,"mmmu":55.5,"hle":6.4,"lcr":19.3,"tbh":4.5,"t2":27.8,"gpqa":66.3,"ifb":44.4,"lcb":72.3,"aime":80.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/mistralai/Magistral-Small-2509","open":1,"d":"2025-09-17","ctx":128000,"ab":{"id":"mradermacher/Magistral-Small-2509-ultra-uncensored-heretic-v2-i1-GGUF","n":12}},{"s":"deephermes-3-mistral-24b-preview","n":"DeepHermes 3 - Mistral 24B Preview","c":"Nous Research","p":24,"v":[{"l":"Non-reasoning","r":0,"sc":{"hle":3.8,"gpqa":38.2,"lcb":19.5}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/NousResearch/DeepHermes-3-Mistral-24B-Preview","open":1,"d":"2025-03-13","ctx":32000},{"s":"gemma-4-26b-a4b","n":"Gemma 4 26B A4B","c":"Google","p":25.2,"v":[{"l":"Reasoning","r":1,"sc":{"bc":327,"fc2":0,"hled":6.2,"tb41":0,"gdp":575,"mmmu":69.2,"hle":19.3,"lcr":65.7,"tbh":13.6,"t2":43.6,"gpqa":79.2,"ifb":72.4}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":66.7,"hle":11.5,"lcr":42.3,"tbh":25.0,"t2":40.4,"gpqa":71.4,"ifb":45.4}}],"a":3.8,"lic":"Apache 2.0","hf":"https://huggingface.co/google/gemma-4-26B-A4B-it","open":1,"d":"2026-04-02","ctx":256000,"ab":{"id":"llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF","n":282}},{"s":"diffusiongemma-26b-a4b","n":"DiffusionGemma 26B A4B","c":"Google","p":25.2,"v":[{"l":"","r":1,"sc":{"gdp":331,"mmmu":66.5,"hle":10.8,"lcr":19.7,"gpqa":66.9,"ifb":59.5}}],"a":3.8,"lic":"Apache 2.0","hf":"https://huggingface.co/google/diffusiongemma-26B-A4B-it","open":1,"d":"2026-06-10","ctx":256000,"ab":{"id":"edwixx/diffusiongemma-26B-A4B-it-HERETIC-Uncensored","n":7}},{"s":"inkling-2-mini","n":"Inkling 2 Mini","c":"Thinking Machines","p":26,"v":[{"l":"","r":1,"ii":19.0,"sc":{"bc":1263,"fc2":15.1,"hled":15.2,"tb41":5.6,"gdp":1319}}],"a":5.4,"lic":"Apache 2.0","hf":"https://huggingface.co/thinkingmachines/Inkling-2-Mini","open":1,"d":"2026-11-20","ctx":1024000,"ab":{"id":"AtomicChat/Inkling-2-Mini-Uncensored-GGUF","n":230}},{"s":"granite-4-2-30b","n":"Granite 4.2 30B","c":"IBM","p":30,"v":[{"l":"","r":1,"sc":{"bc":405,"hled":4.3,"tb41":0,"gdp":586,"hle":11.2,"lcr":49.0,"gpqa":64.4}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.2-30b","open":1,"d":"2026-08-25","ctx":131072,"ab":{"id":"mradermacher/granite-4.2-30b-heretic-i1-GGUF","n":5}},{"s":"north-mini-code","n":"North Mini Code","c":"Cohere","p":30,"v":[{"l":"","r":1,"ii":3.3,"sc":{"bc":221,"fc2":0.2,"hled":4.2,"tb41":0,"gdp":321,"hle":11.1,"lcr":37.3,"tbh":31.1,"t2":37.4,"gpqa":75.7,"ifb":57.6}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/CohereLabs/North-Mini-Code-1.0","open":1,"d":"2026-06-09","ctx":256000,"ab":{"id":"diablomike20/North-Mini-Code-1.0-Uncensored-Heretic-i1-GGUF","n":5}},{"s":"muse-glimmer-1-5","n":"Muse Glimmer 1.5","c":"Meta","p":30,"v":[{"l":"Xhigh","r":1,"ii":31.0,"sc":{"bc":1545,"fc2":26.2,"hled":24.7,"tb41":34.8,"mmmu":80.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B","open":1,"d":"2026-12-18","ctx":1048576,"ab":{"id":"AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF","n":52}},{"s":"nemotron-3-nano-omni-30b-a3b","n":"Nemotron 3 Nano Omni 30B A3B Reasoning","c":"NVIDIA","p":30,"v":[{"l":"","r":1,"sc":{"gdp":239,"mmmu":53.2,"hle":4.8,"lcr":39.7,"tbh":8.3,"t2":45.3,"gpqa":46.9,"ifb":63.2}}],"a":3.0,"lic":"NVIDIA Open Model License Agreement","hf":"https://huggingface.co/nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-BF16","open":1,"d":"2026-04-29","ctx":256000},{"s":"gemma-4-31b","n":"Gemma 4 31B","c":"Google","p":30.7,"v":[{"l":"Reasoning","r":1,"sc":{"bc":378,"fc2":0,"hled":7.2,"tb41":0,"gdp":629,"mmmu":73.4,"hle":23.6,"lcr":69.7,"tbh":36.4,"t2":59.9,"gpqa":85.7,"ifb":75.6}},{"l":"Non-reasoning","r":0,"sc":{"gdp":557,"mmmu":70.3,"hle":11.8,"lcr":46.7,"tbh":30.3,"t2":65.5,"gpqa":76.3,"ifb":53.5}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/google/gemma-4-31B-it","open":1,"d":"2026-04-02","ctx":256000,"ab":{"id":"mradermacher/gemma-4-31B-it-ARA-heretic-GGUF","n":339}},{"s":"nvidia-nemotron-3-nano-30b-a3b","n":"NVIDIA Nemotron 3 Nano 30B A3B","c":"NVIDIA","p":31.6,"v":[{"l":"Reasoning","r":1,"sc":{"bc":86,"hled":3.5,"tb41":0,"gdp":265,"hle":11.4,"lcr":38.0,"tbh":13.6,"t2":40.9,"gpqa":75.7,"ifb":71.1,"lcb":74.1,"aime":91.0}},{"l":"Non-reasoning","r":0,"sc":{"gdp":-347,"hle":4.6,"lcr":10.7,"tbh":12.1,"t2":25.4,"gpqa":39.9,"ifb":37.5,"lcb":36.0,"aime":13.3}}],"a":3.6,"lic":"Nvidia Nemotron Open Model License","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16","open":1,"d":"2025-12-15","ctx":1000000,"ab":{"id":"mradermacher/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16-heretic-i1-GGUF","n":6}},{"s":"nemotron-3-5-lightning","n":"Nemotron 3.5 Lightning","c":"NVIDIA","p":31.6,"v":[{"l":"","r":1,"sc":{"bc":514,"fc2":0,"hled":4.5,"tb41":0.5,"gdp":648,"hle":10.6,"lcr":60.3,"gpqa":74.3}}],"a":3.6,"lic":"OpenMDW-1.1","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16","open":1,"d":"2026-08-11","ctx":1000000,"ab":{"id":"trohrbaugh/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16-heretic","n":1}},{"s":"nemotron-cascade-2-30b-a3b","n":"Nemotron Cascade 2 30B A3B","c":"NVIDIA","p":31.6,"v":[{"l":"","r":1,"sc":{"gdp":275,"hle":12.0,"lcr":39.3,"tbh":21.2,"t2":53.2,"gpqa":75.8,"ifb":80.4}}],"a":3.0,"lic":"Nvidia Open Model License","hf":"https://huggingface.co/nvidia/Nemotron-Cascade-2-30B-A3B","open":1,"d":"2026-03-19","ctx":1000000,"ab":{"id":"mradermacher/Nemotron-Cascade-2-30B-A3B-heretic-ara-uncensored-i1-GGUF","n":11}},{"s":"hyperclova-x-seed-think-32b","n":"HyperCLOVA X SEED Think (32B)","c":"Naver","p":32,"v":[{"l":"","r":1,"sc":{"hle":5.5,"lcr":13.7,"tbh":12.1,"t2":87.4,"gpqa":61.5,"ifb":37.9,"lcb":62.9,"aime":59.0}}],"a":null,"lic":"HyperCLOVA X SEED 32B Think Model License Agreement","hf":"https://huggingface.co/naver-hyperclovax/HyperCLOVAX-SEED-Think-32B","open":0,"d":"2025-12-26","ctx":128000,"ab":{"id":"hostkimjang/HyperCLOVAX-SEED-Think-32B-heretic","n":1}},{"s":"granite-4-0-h-small","n":"Granite 4.0 H Small","c":"IBM","p":32,"v":[{"l":"","r":0,"sc":{"hle":3.8,"lcr":11.3,"tbh":2.3,"t2":17.3,"gpqa":41.6,"ifb":31.5,"lcb":25.1,"aime":13.7}}],"a":9.0,"lic":"Apache 2.0","hf":"https://huggingface.co/ibm-granite/granite-4.0-h-small","open":1,"d":"2025-09-22","ctx":128000},{"s":"k2-horizon-32b","n":"K2 Horizon 32B","c":"Institute of Foundation Models","p":32,"v":[{"l":"","r":1,"sc":{"bc":1174,"fc2":2.3,"hled":8.0,"tb41":0.5}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/IFM/K2-Horizon-32B","open":1,"d":"2026-09-03","ctx":524288,"ab":{"id":"mradermacher/K2-Horizon-32B-heretic-i1-GGUF","n":4}},{"s":"olmo-3-1-32b-think","n":"Olmo 3.1 32B Think","c":"Allen Institute for AI","p":32.2,"v":[{"l":"","r":1,"sc":{"hle":6.3,"lcr":0,"tbh":0,"t2":0,"gpqa":59.1,"ifb":66.0,"lcb":69.5,"aime":77.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/allenai/Olmo-3.1-32B-Think","open":1,"d":"2025-12-12","ctx":65500},{"s":"sarvam-30b","n":"Sarvam 30B","c":"Sarvam","p":32.2,"v":[{"l":"High","r":1,"sc":{"hle":7.5,"lcr":0,"tbh":2.3,"t2":34.5,"gpqa":63.3,"ifb":26.5}}],"a":2.4,"lic":"Apache 2.0","hf":"https://huggingface.co/sarvamai/sarvam-30b","open":1,"d":"2026-03-06","ctx":65536,"ab":{"id":"mradermacher/sarvam-30b-uncensored-GGUF","n":5}},{"s":"olmo-3-1-32b-instruct","n":"Olmo 3.1 32B Instruct","c":"Allen Institute for AI","p":32.2,"v":[{"l":"","r":0,"sc":{"hle":5.0,"lcr":0,"tbh":0,"t2":21.3,"gpqa":53.9,"ifb":39.2}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/allenai/Olmo-3.1-32B-Instruct","open":1,"d":"2026-01-13","ctx":65536,"ab":{"id":"mradermacher/Olmo-3.1-32B-Instruct-ARA-heretic-i1-GGUF","n":12}},{"s":"nanbeige4-3-33b","n":"Nanbeige4.3-33B","c":"Nanbeige","p":33,"v":[{"l":"","r":1,"sc":{"bc":1162,"fc2":10.7,"hled":6.9,"tb41":29.3}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/Nanbeige/Nanbeige4.3-33B","open":1,"d":"2026-10-25","ctx":524288,"ab":{"id":"dealignai/Nanbeige4.3-33B-UNCENSORED-GGUF","n":11}},{"s":"exaone-4-5-33b","n":"EXAONE 4.5 33B","c":"LG AI Research","p":34.4,"v":[{"l":"Reasoning","r":1,"sc":{"gdp":477,"mmmu":67.3,"hle":12.9,"lcr":54.7,"tbh":20.5,"t2":78.1,"gpqa":79.4,"ifb":58.0}},{"l":"Non-reasoning","r":0}],"a":null,"lic":"EXAONE AI Model License Agreement 1.2 - NC","hf":"https://huggingface.co/LGAI-EXAONE/EXAONE-4.5-33B","open":0,"d":"2026-04-09","ctx":262144},{"s":"qwen4-35b-a3b","n":"Qwen4 35B A3B","c":"Alibaba","p":35,"v":[{"l":"Xhigh","r":1,"ii":23.9,"sc":{"bc":1488,"fc2":16.1,"hled":11.1,"tb41":21.2,"mmmu":76.3}},{"l":"Non-reasoning","r":0,"ii":14.0,"sc":{"bc":1347,"fc2":7.4,"hled":5.9,"tb41":0.5}},{"l":"High","r":1,"sc":{"bc":1489,"fc2":15.9,"hled":9.9,"tb41":11.1}},{"l":"Low","r":1,"sc":{"bc":1460,"fc2":16.9,"hled":10.2,"tb41":11.6}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen4-35B-A3B","open":1,"d":"2026-12-04","ctx":983616,"ab":{"id":"AtomicChat/Qwen4-35B-A3B-Uncensored-GGUF","n":446}},{"s":"qwen3-omni-30b-a3b-instruct","n":"Qwen3 Omni 30B A3B Instruct","c":"Alibaba","p":35.3,"v":[{"l":"","r":0,"sc":{"mmmu":55.5,"hle":4.6,"lcr":0,"tbh":1.5,"t2":16.4,"gpqa":62.0,"ifb":31.2,"lcb":42.2,"aime":52.3}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Instruct","open":1,"d":"2025-09-22","ctx":65536,"ab":{"id":"mradermacher/Huihui-Qwen3-Omni-30B-A3B-Instruct-abliterated-GGUF","n":2}},{"s":"qwen3-omni-30b-a3b","n":"Qwen3 Omni 30B A3B (Reasoning)","c":"Alibaba","p":35.3,"v":[{"l":"","r":1,"sc":{"mmmu":60.2,"hle":7.5,"lcr":0,"tbh":3.8,"t2":21.3,"gpqa":72.6,"ifb":43.4,"lcb":67.9,"aime":74.0}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3-Omni-30B-A3B-Thinking","open":1,"d":"2025-09-22","ctx":65536,"ab":{"id":"mradermacher/Huihui-Qwen3-Omni-30B-A3B-Thinking-abliterated-GGUF","n":9}},{"s":"k2-horizon-mova-36b-a4b","n":"K2 Horizon MoVA 36B A4B","c":"Institute of Foundation Models","p":36,"v":[{"l":"","r":1,"sc":{"bc":1162,"fc2":4.5,"hled":8.5,"tb41":0,"gdp":1200,"hle":23.4,"lcr":71.7,"gpqa":82.2}}],"a":4.0,"lic":"Apache 2.0","hf":"https://huggingface.co/IFM/K2-Horizon-MoVA-36B-A4B","open":1,"d":"2026-09-03","ctx":524288,"ab":{"id":"mradermacher/K2-Horizon-MoVA-36B-A4B-uncensored-i1-GGUF","n":7}},{"s":"g9v3-39a5b","n":"G9v3-39A5B","c":"AI9Stars","p":39,"v":[{"l":"","r":1,"sc":{"gdp":1111,"hle":17.5,"lcr":65.3,"gpqa":80.5}}],"a":5.0,"lic":"Apache 2.0","hf":"https://huggingface.co/ai9stars/G9v3-39A5B","open":1,"d":"2026-08-20","ctx":131072},{"s":"kimi-linear-48b-a3b-instruct","n":"Kimi Linear 48B A3B Instruct","c":"Kimi","p":49.1,"v":[{"l":"","r":0,"sc":{"hle":2.5,"lcr":28.0,"tbh":11.4,"t2":0,"gpqa":41.2,"ifb":28.1,"lcb":37.8,"aime":36.3}}],"a":3.0,"lic":"MIT","hf":"https://huggingface.co/moonshotai/Kimi-Linear-48B-A3B-Instruct","open":1,"d":"2025-10-30","ctx":1000000,"ab":{"id":"mradermacher/Huihui-Kimi-Linear-48B-A3B-Instruct-abliterated-i1-GGUF","n":6}},{"s":"jamba-1-7-mini","n":"Jamba 1.7 Mini","c":"AI21 Labs","p":52,"v":[{"l":"","r":0,"sc":{"hle":4.4,"lcr":16.0,"tbh":0,"t2":12.6,"gpqa":32.2,"ifb":31.4,"lcb":6.1,"aime":0.3}}],"a":12.0,"lic":"Jamba Open Model License Agreement","hf":"https://huggingface.co/ai21labs/AI21-Jamba-Mini-1.7","open":0,"d":"2025-07-07","ctx":258000},{"s":"hypernova-60b","n":"HyperNova 60B 2605","c":"Multiverse Computing","p":58.7,"v":[{"l":"High, Based on gpt-oss-120b","r":1,"sc":{"bc":242,"tb41":0,"gdp":451,"hle":16.6,"lcr":36.3,"tbh":23.5,"t2":63.2,"gpqa":73.3,"ifb":66.5}}],"a":4.8,"lic":"Apache 2.0","hf":"https://huggingface.co/MultiverseComputingCAI/Hypernova-60B-2605","open":1,"d":"2026-05-26","ctx":131072},{"s":"longcat-flash-lite","n":"LongCat Flash Lite","c":"LongCat","p":68.5,"v":[{"l":"","r":0,"sc":{"hle":5.8,"lcr":28.3,"tbh":10.6,"t2":79.5,"gpqa":63.6,"ifb":43.1}}],"a":3.0,"lic":"MIT","hf":"https://huggingface.co/meituan-longcat/LongCat-Flash-Lite","open":1,"d":"2026-01-28","ctx":256000},{"s":"apertus-70b-instruct","n":"Apertus 70B Instruct","c":"Swiss AI Initiative","p":70,"v":[{"l":"","r":0,"sc":{"hle":5.5,"lcr":0,"tbh":0,"t2":12.9,"gpqa":27.2,"ifb":25.9}}],"a":null,"lic":"Apache 2.0","hf":"https://huggingface.co/swiss-ai/Apertus-70B-Instruct-2509","open":1,"d":"2025-09-02","ctx":65536,"ab":{"id":"mradermacher/Apertus-70B-Instruct-2509-abliterated-i1-GGUF","n":12}},{"s":"llama-3-3-instruct-70b","n":"Llama 3.3 Instruct 70B","c":"Meta","p":70,"v":[{"l":"","r":0,"sc":{"gdp":-164,"hle":3.6,"lcr":15.7,"tbh":3.0,"t2":26.6,"gpqa":49.8,"ifb":47.1,"lcb":28.8,"aime":7.7}}],"a":null,"lic":"LLAMA 3.3 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/meta-llama/Llama-3.3-70B-Instruct","open":0,"d":"2024-12-06","ctx":128000,"ab":{"id":"bartowski/Llama-3.3-70B-Instruct-abliterated-GGUF","n":88}},{"s":"hermes-4-llama-3-1-70b","n":"Hermes 4 - Llama-3.1 70B","c":"Nous Research","p":70.6,"v":[{"l":"Reasoning","r":1,"sc":{"hle":8.8,"lcr":9.7,"tbh":4.5,"t2":22.5,"gpqa":69.9,"ifb":31.3,"lcb":65.3,"aime":68.7}},{"l":"Non-reasoning","r":0,"sc":{"hle":3.6,"lcr":4.7,"tbh":0,"t2":21.6,"gpqa":49.1,"ifb":29.0,"lcb":26.9,"aime":11.3}}],"a":null,"lic":"META LLAMA 3 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/NousResearch/Hermes-4-70B","open":0,"d":"2025-08-27","ctx":128000,"ab":{"id":"mradermacher/Hermes-4-70B-heretic-i1-GGUF","n":3}},{"s":"nemotron-3-5-bolt-74b-a9b","n":"Nemotron 3.5 Bolt 74B-A9B","c":"NVIDIA","p":74,"v":[{"l":"","r":1,"sc":{"bc":912,"tb41":0,"gdp":979,"hle":24.7,"lcr":69.7}}],"a":9.0,"lic":"OpenMDW-1.1","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-BF16","open":1,"d":"2026-10-15","ctx":262144},{"s":"qwen3-coder-next","n":"Qwen3 Coder Next","c":"Alibaba","p":79.7,"v":[{"l":"","r":0,"sc":{"bc":414,"hled":4.3,"tb41":0,"gdp":524,"hle":10.1,"lcr":47.0,"tbh":18.2,"t2":79.5,"gpqa":73.7,"ifb":35.2}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3-Coder-Next","open":1,"d":"2026-02-03","ctx":256000,"ab":{"id":"llmfan46/Qwen3-Coder-Next-Uncensored-Heretic-GGUF","n":53}},{"s":"qwen3-next-80b-a3b-instruct","n":"Qwen3 Next 80B A3B Instruct","c":"Alibaba","p":80,"v":[{"l":"","r":0,"sc":{"hle":7.6,"lcr":52.7,"tbh":7.6,"t2":21.6,"gpqa":73.8,"ifb":39.7,"lcb":68.4,"aime":66.3}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Instruct","open":1,"d":"2025-09-11","ctx":262144,"ab":{"id":"mradermacher/Huihui-Qwen3-Next-80B-A3B-Instruct-abliterated-GGUF","n":10}},{"s":"qwen3-next-80b-a3b","n":"Qwen3 Next 80B A3B (Reasoning)","c":"Alibaba","p":80,"v":[{"l":"","r":1,"sc":{"gdp":138,"hle":12.6,"lcr":63.7,"tbh":9.8,"t2":41.5,"gpqa":75.9,"ifb":60.7,"lcb":78.4,"aime":84.3}}],"a":3.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3-Next-80B-A3B-Thinking","open":1,"d":"2025-09-11","ctx":262144,"ab":{"id":"mradermacher/Huihui-Qwen3-Next-80B-A3B-Thinking-abliterated-GGUF","n":22}},{"s":"llama-3-2-instruct-90b-vision","n":"Llama 3.2 Instruct 90B (Vision)","c":"Meta","p":90,"v":[{"l":"","r":0,"sc":{"mmmu":39.5,"hle":4.5,"gpqa":43.2,"lcb":21.4}}],"a":null,"lic":"LLAMA 3.2 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/meta-llama/Llama-3.2-90B-Vision","open":0,"d":"2024-09-25","ctx":128000,"ab":{"id":"mylesgoose/Llama-3.2-90B-Vision-Instruct-abliterated","n":1}},{"s":"mistral-5-0-nano","n":"Mistral 5 Nano","c":"Mistral","p":95,"v":[{"l":"Max","r":1,"ii":33.3,"sc":{"bc":1591,"fc2":28.2,"hled":24.6,"tb41":32.8,"mmmu":78.4}}],"a":7.0,"lic":"Mistral 5 Ecosystem Open Weight License","hf":"https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview","open":0,"d":"2026-12-17","ctx":1000000,"ab":{"id":"Xylolabs/NemoChonk-Nano-95B-A7B-Preview-Uncensored-GGUF","n":22}},{"s":"solar-open-100b","n":"Solar Open 100B","c":"Upstage","p":102,"v":[{"l":"Reasoning","r":1,"sc":{"hle":10.4,"lcr":41.0,"tbh":2.3,"t2":48.2,"gpqa":65.7,"ifb":57.7}}],"a":12.0,"lic":"Upstage Solar License","hf":"https://huggingface.co/upstage/Solar-Open-100B","open":1,"d":"2025-12-17","ctx":128000,"ab":{"id":"mradermacher/Solar-Open-100B-heretic-bf16-GGUF","n":6}},{"s":"ring-flash-2-0","n":"Ring-flash-2.0","c":"InclusionAI","p":103,"v":[{"l":"","r":1,"sc":{"hle":9.6,"lcr":21.0,"tbh":7.6,"t2":0,"gpqa":72.5,"ifb":43.3,"lcb":62.8,"aime":83.7}}],"a":6.1,"lic":"MIT","hf":"https://huggingface.co/inclusionAI/Ring-flash-2.0","open":1,"d":"2025-09-19","ctx":128000},{"s":"sarvam-105b","n":"Sarvam 105B","c":"Sarvam","p":106,"v":[{"l":"High","r":1,"sc":{"hle":11.0,"lcr":0,"tbh":1.5,"t2":46.8,"gpqa":73.8,"ifb":34.4}}],"a":10.3,"lic":"Apache 2.0","hf":"https://huggingface.co/sarvamai/sarvam-105b","open":1,"d":"2026-03-06","ctx":128000,"ab":{"id":"aoxo/sarvam-105b-uncensored","n":1}},{"s":"intellect-3","n":"INTELLECT-3","c":"Prime Intellect","p":107,"v":[{"l":"Based on GLM-4.5-Air","r":1,"sc":{"hle":13.1,"lcr":39.7,"tbh":9.1,"t2":26.6,"gpqa":76.1,"ifb":34.0,"lcb":77.7,"aime":88.0}}],"a":12.0,"lic":"MIT","hf":"https://huggingface.co/PrimeIntellect/INTELLECT-3","open":1,"d":"2025-11-27","ctx":131100},{"s":"llama-4-scout","n":"Llama 4 Scout","c":"Meta","p":109,"v":[{"l":"","r":0,"sc":{"bc":0,"tb41":0,"gdp":-153,"mmmu":52.9,"hle":3.8,"lcr":27.7,"tbh":1.5,"t2":15.5,"gpqa":58.7,"ifb":39.5,"lcb":29.9,"aime":14.0}}],"a":17.0,"lic":"LLAMA 4 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/meta-llama/Llama-4-Scout-17B-16E-Instruct","open":0,"d":"2025-04-05","ctx":10000000,"ab":{"id":"mradermacher/Llama-4-Scout-17B-16E-Instruct-abliterated-GGUF","n":12}},{"s":"gpt-oss-120b","n":"gpt-oss-120b","c":"OpenAI","p":117,"v":[{"l":"High","r":1,"sc":{"bc":0,"fc2":0,"hled":3.8,"tb41":0,"gdp":618,"hle":19.6,"lcr":52.0,"tbh":23.5,"t2":65.8,"gpqa":78.2,"ifb":69.0,"lcb":87.8,"aime":93.4}},{"l":"Low","r":1,"sc":{"gdp":182,"hle":5.9,"lcr":46.0,"tbh":5.3,"t2":45.0,"gpqa":67.2,"ifb":58.3,"lcb":70.7,"aime":66.7}}],"a":5.1,"lic":"Apache 2.0","hf":"https://huggingface.co/openai/gpt-oss-120b","open":1,"d":"2025-08-05","ctx":131072,"ab":{"id":"mradermacher/gpt-oss-120b-abliterated-i1-GGUF","n":62}},{"s":"mistral-small-4","n":"Mistral Small 4","c":"Mistral","p":119,"v":[{"l":"Reasoning","r":1,"sc":{"bc":250,"fc2":0,"hled":4.4,"tb41":0,"gdp":372,"mmmu":56.8,"hle":9.9,"lcr":49.7,"tbh":17.4,"t2":41.2,"gpqa":76.9,"ifb":48.2}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":46.5,"hle":3.8,"lcr":28.3,"tbh":10.6,"t2":18.4,"gpqa":57.1,"ifb":32.8}}],"a":6.5,"lic":"Apache 2.0","hf":"https://huggingface.co/mistralai/Mistral-Small-4-119B-2603","open":1,"d":"2026-03-16","ctx":256000,"ab":{"id":"Rioky/Mistral-Small-4-119B-2603-heretic-gguf","n":5}},{"s":"nemotron-3-5-super-vl","n":"Nemotron 3.5 Super VL","c":"NVIDIA","p":120,"v":[{"l":"","r":1,"ii":12.5,"sc":{"bc":999,"fc2":6.1,"hled":8.8,"tb41":0,"gdp":1162,"hle":30.7,"lcr":69.0}}],"a":12.0,"lic":"OpenMDW-1.1","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Super-VL-120B-A12B-BF16","open":1,"d":"2026-10-15","ctx":1000000},{"s":"ling-3-0-flash-vl","n":"Ling-3.0-flash-VL","c":"InclusionAI","p":124,"v":[{"l":"","r":1,"sc":{"bc":985,"hled":7.6,"gdp":1169,"mmmu":79.0,"hle":22.0,"lcr":78.3,"gpqa":86.2}}],"a":5.5,"lic":"MIT","hf":"https://huggingface.co/inclusionAI/Ling-3.0-flash-VL","open":1,"d":"2026-09-10","ctx":262144},{"s":"ling-3-0-flash-fin","n":"Ling-3.0-flash-Fin","c":"InclusionAI","p":124,"v":[{"l":"","r":1,"sc":{"bc":958,"hled":5.4,"tb41":0,"gdp":1110,"hle":22.6,"lcr":73.7}}],"a":5.1,"lic":"MIT","hf":"https://huggingface.co/inclusionAI/Ling-3.0-flash-Fin","open":1,"d":"2026-09-11","ctx":262144},{"s":"ling-3-2-air","n":"Ling-3.2-air","c":"InclusionAI","p":124,"v":[{"l":"","r":1,"sc":{"bc":1337,"fc2":8.1,"hled":10.6,"tb41":27.3}}],"a":5.5,"lic":"MIT","hf":"https://huggingface.co/inclusionAI/Ling-3.2-air","open":1,"d":"2026-11-23","ctx":1048576,"ab":{"id":"mradermacher/Ling-3.2-air-Uncensored-i1-GGUF","n":13}},{"s":"qwen3-5-122b-a10b","n":"Qwen3.5 122B A10B","c":"Alibaba","p":125,"v":[{"l":"Reasoning","r":1,"sc":{"bc":506,"hled":7.3,"tb41":0,"gdp":824,"mmmu":75.0,"hle":25.2,"lcr":76.3,"tbh":31.1,"t2":93.6,"gpqa":85.7,"ifb":75.7}},{"l":"Non-reasoning","r":0,"sc":{"gdp":718,"mmmu":70.3,"hle":15.9,"lcr":61.3,"tbh":29.5,"t2":84.5,"gpqa":82.7,"ifb":50.8}}],"a":10.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3.5-122B-A10B","open":1,"d":"2026-02-24","ctx":262144,"ab":{"id":"Thaurock-z/Qwen3.5-122B-A10B-abliterated-GGUF","n":85}},{"s":"mistral-medium-3-5","n":"Mistral Medium 3.5","c":"Mistral","p":128,"v":[{"l":"","r":1,"sc":{"bc":531,"fc2":1.8,"hled":4.7,"tb41":0,"gdp":771,"mmmu":64.9,"hle":13.8,"lcr":69.3,"tbh":33.3,"t2":94.2,"gpqa":74.8,"ifb":68.8}}],"a":null,"lic":"Modified MIT License","hf":"https://huggingface.co/mistralai/Mistral-Medium-3.5-128B","open":0,"d":"2026-04-29","ctx":256000,"ab":{"id":"pr1daclar/Mistral-Medium-3.5-128B-heretic-GGUF","n":9}},{"s":"qwen3-8-flash-next","n":"Qwen3.8-Flash-Next","c":"Alibaba","p":176,"v":[{"l":"","r":1,"sc":{"bc":1563,"fc2":27.1,"hled":16.3,"tb41":24.2,"gdp":1639,"mmmu":78.6,"hle":38.0,"lcr":79.7,"gpqa":92.3}}],"a":6.0,"lic":"Qwen Community License 1.0","hf":"https://huggingface.co/Qwen/Qwen3.8-Flash-Next","open":0,"d":"2026-08-26","ctx":256000,"ab":{"id":"huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF","n":297}},{"s":"command-a-plus","n":"Command A+","c":"Cohere","p":218,"v":[{"l":"","r":1,"ii":5.9,"sc":{"bc":364,"fc2":0,"hled":5.1,"tb41":0.5,"gdp":524,"mmmu":63.2,"hle":12.0,"lcr":52.7,"tbh":25.0,"t2":80.7,"gpqa":76.1,"ifb":73.9}}],"a":25.0,"lic":"Apache 2.0","hf":"https://huggingface.co/CohereLabs/command-a-plus-05-2026-bf16","open":1,"d":"2026-05-20","ctx":192000},{"s":"tencent-hy4-flash","n":"Tencent Hy4 Flash","c":"Tencent","p":220,"v":[{"l":"","r":1,"ii":22.3,"sc":{"bc":1325,"fc2":20.0,"hled":17.9,"tb41":17.2}}],"a":12.0,"lic":"Tencent Hy License","hf":"https://huggingface.co/tencent/Hy4-flash","open":0,"d":"2026-11-16","ctx":1048576,"ab":{"id":"alesha-pro/Hy4-flash-Uncensored-GGUF","n":38}},{"s":"solar-open2-250b","n":"Solar Open2 250B","c":"Upstage","p":250,"v":[{"l":"","r":1,"sc":{"gdp":981,"hle":28.5,"lcr":71.7,"gpqa":85.7}}],"a":15.0,"lic":"Upstage Solar License","hf":"https://huggingface.co/upstage/Solar-Open2-250B","open":1,"d":"2026-08-12","ctx":1048576},{"s":"llama-3-1-nemotron-ultra-253b-v1","n":"Llama 3.1 Nemotron Ultra 253B v1","c":"NVIDIA","p":253,"v":[{"l":"Reasoning","r":1,"sc":{"hle":7.4,"tbh":2.3,"t2":11.4,"gpqa":72.8,"ifb":38.2,"lcb":64.1,"aime":63.7}}],"a":null,"lic":"NVIDIA Open Model License Agreement","hf":"https://huggingface.co/nvidia/Llama-3_1-Nemotron-Ultra-253B-v1","open":1,"d":"2025-04-07","ctx":128000},{"s":"ernie-5-5-flash","n":"ERNIE 5.5 Flash Preview","c":"Baidu","p":280,"v":[{"l":"","r":1,"ii":28.9,"sc":{"bc":1472,"fc2":22.6,"hled":22.5,"tb41":30.3,"gdp":1692}}],"a":14.0,"lic":"Apache 2.0","hf":"https://huggingface.co/baidu/ERNIE-5.5-Flash-Preview","open":1,"d":"2026-11-23","ctx":1024000,"ab":{"id":"dealignai/ERNIE-5.5-Flash-Preview-UNCENSORED-MXFP4","n":5}},{"s":"ernie-4-5-300b-a47b","n":"ERNIE 4.5 300B A47B","c":"Baidu","p":300,"v":[{"l":"","r":0,"sc":{"hle":3.3,"tbh":6.1,"t2":0,"gpqa":81.1,"ifb":39.1,"lcb":46.7,"aime":41.3}}],"a":47.0,"lic":"Apache 2.0","hf":"https://huggingface.co/baidu/ERNIE-4.5-300B-A47B-Paddle","open":1,"d":"2025-06-30","ctx":131072},{"s":"mimo-v2-6-flash","n":"MiMo-V2.6-Flash","c":"Xiaomi","p":309,"v":[{"l":"","r":1,"sc":{"bc":1487,"fc2":21.6,"hled":13.7,"tb41":23.7,"gdp":1621,"mmmu":73.1,"hle":35.1,"lcr":74.3}}],"a":15.0,"lic":"MIT","hf":"https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Flash-RL","open":1,"d":"2026-09-21","ctx":1000000,"ab":{"id":"dealignai/MiMo-V2.6-Flash-RL-UNCENSORED","n":20}},{"s":"motif-3","n":"Motif 3","c":"Motif Technologies","p":314,"v":[{"l":"","r":1,"sc":{"bc":992,"gdp":1129,"hle":37.0,"lcr":76.0,"gpqa":83.4}}],"a":13.2,"lic":"MIT","hf":"https://huggingface.co/Motif-Technologies/Motif-3","open":1,"d":"2026-08-12","ctx":262144},{"s":"glm-5-3-flash","n":"GLM-5.3-Flash","c":"Z.ai","p":320,"v":[{"l":"Max","r":1,"ii":25.9,"sc":{"bc":1446,"fc2":17.2,"hled":18.2,"tb41":32.8,"gdp":1649,"hle":39.9,"lcr":80.0,"gpqa":91.2}}],"a":18.0,"lic":"MIT","hf":"https://huggingface.co/zai-org/GLM-5.3-Flash","open":1,"d":"2026-08-26","ctx":1000000,"ab":{"id":"huihui-ai/Huihui-GLM-5.3-Flash-abliterated-GGUF","n":172}},{"s":"k2-horizon-375b-a23b","n":"K2 Horizon 375B A23B","c":"Institute of Foundation Models","p":375,"v":[{"l":"","r":1,"sc":{"bc":1289,"fc2":11.6,"hled":10.2,"tb41":1.5,"gdp":1365,"hle":32.0,"lcr":80.0,"gpqa":87.3}}],"a":23.0,"lic":"Apache 2.0","hf":"https://huggingface.co/IFM/K2-Horizon-375B-A23B","open":1,"d":"2026-09-03","ctx":524288},{"s":"qwen3-5-397b-a17b","n":"Qwen3.5 397B A17B","c":"Alibaba","p":397,"v":[{"l":"Reasoning","r":1,"sc":{"bc":571,"hled":12.4,"tb41":0,"gdp":803,"mmmu":77.3,"hle":29.0,"lcr":77.3,"tbh":40.9,"t2":95.6,"gpqa":89.3,"ifb":78.8}},{"l":"Non-reasoning","r":0,"sc":{"mmmu":52.7,"hle":19.8,"lcr":64.3,"tbh":35.6,"t2":83.9,"gpqa":86.1,"ifb":51.6}}],"a":17.0,"lic":"Apache 2.0","hf":"https://huggingface.co/Qwen/Qwen3.5-397B-A17B","open":1,"d":"2026-02-16","ctx":262144,"ab":{"id":"Rick02280/Huihui-Qwen3.5-397B-A17B-abliterated-GGUF","n":21}},{"s":"nex-n2-pro","n":"Nex-N2-Pro","c":"Shanghai Innovation Institute","p":397,"v":[{"l":"Based on Qwen3.5-397B-A17B","r":1,"sc":{"bc":941,"gdp":1113,"hle":33.7,"lcr":81.7,"t2":81.6,"gpqa":89.2,"ifb":66.2}}],"a":17.0,"lic":"Apache 2.0","hf":"https://huggingface.co/nex-agi/Nex-N2-Pro","open":1,"d":"2026-06-02","ctx":262000},{"s":"jamba-1-7-large","n":"Jamba 1.7 Large","c":"AI21 Labs","p":398,"v":[{"l":"","r":0,"sc":{"hle":3.7,"lcr":19.3,"tbh":2.3,"t2":13.5,"gpqa":39.0,"ifb":35.2,"lcb":18.1,"aime":2.3}}],"a":94.0,"lic":"Jamba Open Model License Agreement","hf":"https://huggingface.co/ai21labs/AI21-Jamba-Large-1.7","open":0,"d":"2025-07-07","ctx":256000},{"s":"trinity-large-thinking","n":"Trinity Large Thinking","c":"Arcee AI","p":399,"v":[{"l":"","r":1,"sc":{"bc":267,"hled":6.0,"tb41":0.5,"gdp":346,"hle":15.8,"lcr":38.0,"tbh":22.7,"t2":90.1,"gpqa":75.2,"ifb":56.3}}],"a":13.0,"lic":"Apache 2.0","hf":"https://huggingface.co/arcee-ai/Trinity-Large-Thinking","open":1,"d":"2026-04-01","ctx":512000},{"s":"llama-4-maverick","n":"Llama 4 Maverick","c":"Meta","p":402,"v":[{"l":"","r":0,"sc":{"bc":0,"tb41":0,"gdp":-265,"mmmu":62.1,"hle":4.9,"lcr":50.0,"tbh":6.8,"t2":17.8,"gpqa":67.1,"ifb":43.0,"lcb":39.7,"aime":19.3}}],"a":17.0,"lic":"LLAMA 4 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/meta-llama/Llama-4-Maverick-17B-128E-Instruct","open":0,"d":"2025-04-05","ctx":1000000},{"s":"llama-3-1-instruct-405b","n":"Llama 3.1 Instruct 405B","c":"Meta","p":405,"v":[{"l":"","r":0,"sc":{"hle":4.0,"lcr":25.3,"tbh":6.8,"t2":19.0,"gpqa":51.5,"ifb":39.0,"lcb":30.5,"aime":3.0}}],"a":null,"lic":"LLAMA 3.1 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/meta-llama/Meta-Llama-3.1-405B","open":0,"d":"2024-07-23","ctx":128000,"ab":{"id":"nicoboss/Meta-Llama-3.1-405B-Instruct-Uncensored","n":6}},{"s":"hermes-4-llama-3-1-405b","n":"Hermes 4 - Llama-3.1 405B","c":"Nous Research","p":406,"v":[{"l":"Reasoning","r":1,"sc":{"hle":10.9,"lcr":22.3,"tbh":11.4,"t2":22.2,"gpqa":72.7,"ifb":32.7,"lcb":68.6,"aime":69.7}},{"l":"Non-reasoning","r":0,"sc":{"hle":4.2,"lcr":22.0,"tbh":9.8,"t2":26.6,"gpqa":53.6,"ifb":34.8,"lcb":54.6,"aime":15.3}}],"a":null,"lic":"META LLAMA 3 COMMUNITY LICENSE AGREEMENT","hf":"https://huggingface.co/NousResearch/Hermes-4-405B","open":0,"d":"2025-08-27","ctx":128000},{"s":"mistral-5-0-flash","n":"Mistral 5 Flash","c":"Mistral","p":422,"v":[{"l":"Max","r":1,"ii":36.7,"sc":{"bc":1674,"fc2":24.9,"hled":32.7,"tb41":44.4,"mmmu":81.7}}],"a":24.0,"lic":"Mistral 5 Ecosystem Open Weight License","hf":"https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview","open":0,"d":"2026-12-17","ctx":1000000,"ab":{"id":"Xylolabs/NemoChonk-Flash-422B-A24B-Preview-Uncensored-GGUF","n":11}},{"s":"minimax-m3-1-flash","n":"MiniMax-M3.1-Flash","c":"MiniMax","p":428,"v":[{"l":"","r":1,"sc":{"bc":1472,"fc2":20.8,"hled":28.1,"tb41":25.8,"gdp":1469,"mmmu":79.1,"hle":48.0,"lcr":79.7}}],"a":23.0,"lic":"MINIMAX COMMUNITY LICENSE","hf":"https://huggingface.co/MiniMaxAI/MiniMax-M3.1-Flash","open":0,"d":"2026-10-19","ctx":1000000,"ab":{"id":"orcarouter/MiniMax-M3.1-Flash-abliterated-GGUF","n":11}},{"s":"reflection-beam","n":"Beam 1.0","c":"Reflection","p":501,"v":[{"l":"","r":1,"ii":15.4,"sc":{"bc":976,"fc2":5.1,"hled":12.8,"tb41":3.0,"gdp":1177,"hle":34.7,"lcr":78.0}}],"a":23.0,"lic":"Apache 2.0","hf":"https://huggingface.co/reflection/Beam-1.0-501B-A23B","open":1,"d":"2026-10-16","ctx":1048576},{"s":"nemotron-3-ultra-550b-a55b","n":"Nemotron 3 Ultra 550B A55B","c":"NVIDIA","p":550,"v":[{"l":"Reasoning","r":1,"sc":{"bc":881,"fc2":1.1,"hled":8.5,"tb41":0.5,"gdp":1023,"hle":28.4,"lcr":79.3,"tbh":36.4,"t2":83.3,"gpqa":86.7,"ifb":81.4}}],"a":55.0,"lic":"OpenMDW","hf":"https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16","open":1,"d":"2026-06-04","ctx":262144,"ab":{"id":"trohrbaugh/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16-heretic","n":1}},{"s":"deepseek-v4-1-flash","n":"DeepSeek V4.1 Flash 1214","c":"DeepSeek","p":552,"v":[{"l":"Max","r":1,"ii":37.7,"sc":{"bc":1634,"fc2":28.4,"hled":33.1,"tb41":53.0}},{"l":"High","r":1,"ii":35.6,"sc":{"bc":1622,"fc2":26.9,"hled":28.6,"tb41":52.5}}],"a":16.0,"lic":"MIT","hf":"https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214","open":1,"d":"2026-12-14","ctx":1000000,"ab":{"id":"heabsy/DeepSeek-V4.1-Flash-1214-Uncensored-GGUF","n":138}},{"s":"ling-3-2-flash","n":"Ling 3.2 Flash","c":"InclusionAI","p":560,"v":[{"l":"","r":1,"ii":29.5,"sc":{"bc":1533,"fc2":17.4,"hled":18.5,"tb41":35.4}}],"a":25.0,"lic":"Mit","hf":"https://huggingface.co/inclusionAI/Ling-3.2-flash","open":1,"d":"2026-12-05","ctx":1048576,"ab":{"id":"orcarouter/Ling-3.2-flash-abliterated-GGUF","n":9}},{"s":"inkling-2-small","n":"Inkling 2 Small","c":"Thinking Machines","p":594,"v":[{"l":"","r":1,"ii":27.8,"sc":{"bc":1527,"fc2":25.4,"hled":28.7,"tb41":13.6,"gdp":1630,"mmmu":81.6,"hle":44.1,"lcr":83.3}}],"a":17.0,"lic":"Apache 2.0","hf":"https://huggingface.co/thinkingmachines/Inkling-2-Small","open":1,"d":"2026-11-05","ctx":1024000,"ab":{"id":"OpenUncensored/Inkling-2-Small-Uncensored","n":6}},{"s":"cogito-v2-1","n":"Cogito v2.1","c":"Deep Cogito","p":671,"v":[{"l":"Reasoning","r":1,"sc":{"hle":12.0,"lcr":22.7,"tbh":16.7,"gpqa":76.8,"ifb":46.3,"lcb":68.8,"aime":72.7}}],"a":37.0,"lic":"MIT","hf":"https://huggingface.co/deepcogito/cogito-671b-v2.1","open":1,"d":"2025-11-18","ctx":128000},{"s":"a-x-k2","n":"A.X-K2","c":"SK Telecom","p":692,"v":[{"l":"","r":1,"sc":{"bc":744,"fc2":0,"hled":8.7,"tb41":0,"gdp":970,"hle":29.6,"lcr":70.0,"gpqa":85.7}}],"a":33.0,"lic":"Apache 2.0","hf":"https://huggingface.co/skt/A.X-K2","open":1,"d":"2026-08-12","ctx":262144},{"s":"k-exaone-2-0","n":"K-EXAONE 2.0","c":"LG AI Research","p":750,"v":[{"l":"","r":1,"sc":{"bc":657,"fc2":0.8,"hled":5.7,"tb41":0,"gdp":819,"hle":18.6,"lcr":60.0,"gpqa":82.9}}],"a":37.0,"lic":"Apache 2.0","hf":"https://huggingface.co/LGAI-EXAONE/K-EXAONE-2.0-750B-A37B","open":1,"d":"2026-08-12","ctx":262144},{"s":"tencent-hy4","n":"Tencent Hy4","c":"Tencent","p":774,"v":[{"l":"","r":1,"ii":32.2,"sc":{"bc":1442,"fc2":31.2,"hled":32.7,"tb41":37.9}}],"a":50.2,"lic":"Tencent Hy License","hf":"https://huggingface.co/tencent/Hy4","open":0,"d":"2026-11-03","ctx":1048576,"ab":{"id":"lyber-ai/Hy4-UNCENSORED-NVFP4","n":7}},{"s":"muse-spark-open","n":"Muse Spark Open","c":"Meta","p":816,"v":[{"l":"Xhigh","r":1,"sc":{"bc":1281,"fc2":7.6,"hled":26.3,"tb41":8.1,"gdp":1401,"mmmu":80.9,"hle":43.9,"lcr":78.3,"gpqa":89.0}}],"a":42.0,"lic":"Muse Model License","hf":"https://huggingface.co/meta-models/Muse-Spark-Open-816B-A42B","open":0,"d":"2026-10-15","ctx":1048576},{"s":"inkling","n":"Inkling","c":"Thinking Machines","p":975,"v":[{"l":"Xhigh","r":1,"sc":{"bc":835,"fc2":3.9,"hled":10.6,"tb41":1.5,"gdp":1083,"mmmu":73.5,"hle":31.9,"lcr":77.3,"gpqa":87.2}},{"l":"High","r":1,"sc":{"bc":822,"fc2":2.8,"hled":9.8,"tb41":0.5,"mmmu":69.8}}],"a":41.0,"lic":"Apache 2.0","hf":"https://huggingface.co/thinkingmachines/Inkling","open":1,"d":"2026-07-15","ctx":1000000},{"s":"kimi-k2-7-code","n":"Kimi K2.7 Code","c":"Kimi","p":1000,"v":[{"l":"","r":1,"sc":{"bc":859,"hled":14.8,"tb41":1.0,"gdp":1049,"hle":35.0,"lcr":79.3,"tbh":44.7,"t2":90.1,"gpqa":89.6,"ifb":63.1}}],"a":32.0,"lic":"Modified MIT License","hf":"https://huggingface.co/moonshotai/Kimi-K2.7-Code","open":0,"d":"2026-06-12","ctx":256000,"ab":{"id":"therickcain/Huihui-Kimi-K2.7-Code-abliterated-GGUF","n":3}},{"s":"ring-2-6-1t","n":"Ring-2.6-1T","c":"InclusionAI","p":1000,"v":[{"l":"","r":1,"sc":{"bc":663,"tb41":0.5,"gdp":756,"hle":21.6,"lcr":70.0,"tbh":28.8,"t2":92.4,"gpqa":85.7,"ifb":44.6}}],"a":63.0,"lic":"MIT","hf":"https://huggingface.co/inclusionAI/Ring-2.6-1T","open":1,"d":"2026-05-08","ctx":262144},{"s":"mimo-v2-6-pro","n":"MiMo-V2.6-Pro","c":"Xiaomi","p":1020,"v":[{"l":"","r":1,"ii":27.4,"sc":{"bc":1508,"fc2":24.0,"hled":15.2,"tb41":35.4,"gdp":1692,"hle":49.4,"lcr":86.3}}],"a":42.0,"lic":"MIT","hf":"https://huggingface.co/XiaomiMiMo/MiMo-V2.6-Pro-RL","open":1,"d":"2026-09-21","ctx":1000000,"ab":{"id":"com-kotobalabs/MiMo-V2.6-Pro-RL-Uncensored-NVFP4","n":2}},{"s":"mistral-large-4","n":"Mistral Large 4","c":"Mistral","p":1050,"v":[{"l":"High","r":1,"ii":24.4,"sc":{"bc":1344,"fc2":15.0,"hled":17.3,"tb41":24.7}},{"l":"Medium","r":1,"sc":{"bc":1186,"fc2":13.3,"hled":13.9,"tb41":22.7}}],"a":52.0,"lic":"Mistral Ecosystem Open-Weight License","hf":"https://huggingface.co/mistralai/Mistral-Large-4-1T-A52B","open":0,"d":"2026-10-29","ctx":1000000,"ab":{"id":"huihui-ai/Huihui-Mistral-Large-4-1T-A52B-abliterated-GGUF","n":8}},{"s":"amazon-ergo","n":"Amazon Ergo","c":"Amazon","p":1100,"v":[{"l":"","r":1,"ii":34.8,"sc":{"bc":1628,"fc2":28.8,"hled":20.5,"tb41":49.0}}],"a":55.0,"lic":"Amazon Ergo Open Weight License","hf":"https://huggingface.co/Amazon-FMR/Ergo","open":0,"d":"2026-12-01","ctx":1000000,"ab":{"id":"mrfakename/Ergo-Abliterated","n":22}},{"s":"longcat-2-0","n":"LongCat 2.0","c":"LongCat","p":1600,"v":[{"l":"","r":1,"sc":{"bc":744,"hled":11.5,"tb41":0,"gdp":879,"hle":33.7,"lcr":65.0,"gpqa":78.0}}],"a":48.0,"lic":"MIT","hf":"https://huggingface.co/meituan-longcat/LongCat-2.0","open":1,"d":"2026-06-29","ctx":1000000},{"s":"deepseek-v4-pro","n":"DeepSeek V4 Pro 0813","c":"DeepSeek","p":1600,"v":[{"l":"Max","r":1,"sc":{"bc":1250,"fc2":17.1,"hled":19.5,"tb41":14.1,"gdp":1459,"hle":41.0,"lcr":80.3,"gpqa":92.8}},{"l":"Non-reasoning","r":0,"sc":{"bc":931,"fc2":10.3,"hled":7.2,"tb41":1.5,"gdp":1068,"hle":10.6,"lcr":50.7}},{"l":"High","r":1,"sc":{"bc":1146,"fc2":16.7,"hled":20.5,"tb41":6.1,"gdp":1337,"hle":41.5,"lcr":79.3}}],"a":49.0,"lic":"MIT","hf":"https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro-0813","open":1,"d":"2026-08-13","ctx":1000000},{"s":"qwen3-8-2-4t-a95b","n":"Qwen3.8 2.4T A95B","c":"Alibaba","p":2400,"v":[{"l":"","r":1,"sc":{"bc":1426,"hled":20.1,"tb41":11.1,"gdp":1615,"hle":42.4,"lcr":80.3,"gpqa":93.5}}],"a":95.0,"lic":"Qwen3.8-Max License","hf":"https://huggingface.co/Qwen/Qwen3.8-2.4T-A95B","open":0,"d":"2026-08-12","ctx":262000},{"s":"kimi-k3-1-pro","n":"Kimi K3.1 Pro","c":"Kimi","p":2800,"v":[{"l":"","r":1,"ii":43.1,"sc":{"bc":1663,"fc2":25.5,"hled":37.3,"tb41":68.2,"gdp":1860,"mmmu":83.9,"hle":52.5,"lcr":86.3}},{"l":"High","r":1}],"a":104.0,"lic":"Kimi K3.1-Pro Licence","hf":"https://huggingface.co/moonshotai/Kimi-K3.1-Pro","open":0,"d":"2026-10-23","ctx":1000000,"ab":{"id":"tata5288/Kimi-K3.1-Pro-Abliterated-GGUF","n":22}}];
+
+/* GPUs: group, model, [[memory GB, bandwidth GB/s] for each memory size it was sold with; the first is the default] */
+const GPUS = [
+["NVIDIA GeForce RTX 50 series","RTX 5090",[[32,1792]]],["NVIDIA GeForce RTX 50 series","RTX 5080",[[16,960]]],["NVIDIA GeForce RTX 50 series","RTX 5070 Ti",[[16,896]]],["NVIDIA GeForce RTX 50 series","RTX 5070",[[12,672]]],["NVIDIA GeForce RTX 50 series","RTX 5060 Ti",[[16,448],[8,448]]],["NVIDIA GeForce RTX 50 series","RTX 5060",[[8,448]]],["NVIDIA GeForce RTX 50 series","RTX 5050",[[8,320]]],
+["NVIDIA GeForce RTX 40 series","RTX 4090",[[24,1008]]],["NVIDIA GeForce RTX 40 series","RTX 4080 Super",[[16,736]]],["NVIDIA GeForce RTX 40 series","RTX 4080",[[16,717]]],["NVIDIA GeForce RTX 40 series","RTX 4070 Ti Super",[[16,672]]],["NVIDIA GeForce RTX 40 series","RTX 4070 Ti",[[12,504]]],["NVIDIA GeForce RTX 40 series","RTX 4070 Super",[[12,504]]],["NVIDIA GeForce RTX 40 series","RTX 4070",[[12,504]]],["NVIDIA GeForce RTX 40 series","RTX 4060 Ti",[[8,288],[16,288]]],["NVIDIA GeForce RTX 40 series","RTX 4060",[[8,272]]],
+["NVIDIA GeForce RTX 30 series","RTX 3090 Ti",[[24,1008]]],["NVIDIA GeForce RTX 30 series","RTX 3090",[[24,936]]],["NVIDIA GeForce RTX 30 series","RTX 3080 Ti",[[12,912]]],["NVIDIA GeForce RTX 30 series","RTX 3080",[[10,760],[12,912]]],["NVIDIA GeForce RTX 30 series","RTX 3070 Ti",[[8,608]]],["NVIDIA GeForce RTX 30 series","RTX 3070",[[8,448]]],["NVIDIA GeForce RTX 30 series","RTX 3060 Ti",[[8,448]]],["NVIDIA GeForce RTX 30 series","RTX 3060",[[12,360],[8,240]]],["NVIDIA GeForce RTX 30 series","RTX 3050",[[8,224],[6,168]]],
+["NVIDIA GeForce RTX 20 and GTX","RTX 2080 Ti",[[11,616]]],["NVIDIA GeForce RTX 20 and GTX","RTX 2080 Super",[[8,496]]],["NVIDIA GeForce RTX 20 and GTX","RTX 2080",[[8,448]]],["NVIDIA GeForce RTX 20 and GTX","RTX 2070 Super",[[8,448]]],["NVIDIA GeForce RTX 20 and GTX","RTX 2070",[[8,448]]],["NVIDIA GeForce RTX 20 and GTX","RTX 2060 Super",[[8,448]]],["NVIDIA GeForce RTX 20 and GTX","RTX 2060",[[6,336],[12,360]]],["NVIDIA GeForce RTX 20 and GTX","Titan RTX",[[24,672]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1080 Ti",[[11,484]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1080",[[8,320]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1070",[[8,256]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1660 Super",[[6,336]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1660 Ti",[[6,288]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1660",[[6,192]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1650",[[4,128]]],["NVIDIA GeForce RTX 20 and GTX","GTX 1060",[[6,192],[3,192]]],
+["NVIDIA laptop GPUs","RTX 5090 Laptop",[[24,896]]],["NVIDIA laptop GPUs","RTX 5080 Laptop",[[16,896]]],["NVIDIA laptop GPUs","RTX 5070 Ti Laptop",[[12,672]]],["NVIDIA laptop GPUs","RTX 5070 Laptop",[[8,384]]],["NVIDIA laptop GPUs","RTX 5060 Laptop",[[8,384]]],["NVIDIA laptop GPUs","RTX 4090 Laptop",[[16,576]]],["NVIDIA laptop GPUs","RTX 4080 Laptop",[[12,432]]],["NVIDIA laptop GPUs","RTX 4070 Laptop",[[8,256]]],["NVIDIA laptop GPUs","RTX 4060 Laptop",[[8,256]]],["NVIDIA laptop GPUs","RTX 4050 Laptop",[[6,192]]],["NVIDIA laptop GPUs","RTX 3080 Ti Laptop",[[16,512]]],["NVIDIA laptop GPUs","RTX 3070 Laptop",[[8,448]]],["NVIDIA laptop GPUs","RTX 3060 Laptop",[[6,336]]],["NVIDIA laptop GPUs","RTX 3050 Ti Laptop",[[4,192]]],["NVIDIA laptop GPUs","RTX 3050 Laptop",[[4,192],[6,168]]],
+["NVIDIA workstation","RTX PRO 6000 Blackwell",[[96,1792]]],["NVIDIA workstation","RTX PRO 5000 Blackwell",[[48,1344]]],["NVIDIA workstation","RTX PRO 4500 Blackwell",[[32,896]]],["NVIDIA workstation","RTX PRO 4000 Blackwell",[[24,672]]],["NVIDIA workstation","RTX 6000 Ada",[[48,960]]],["NVIDIA workstation","RTX 5000 Ada",[[32,576]]],["NVIDIA workstation","RTX 4500 Ada",[[24,432]]],["NVIDIA workstation","RTX 4000 Ada",[[20,360]]],["NVIDIA workstation","RTX A6000",[[48,768]]],["NVIDIA workstation","RTX A5000",[[24,768]]],["NVIDIA workstation","RTX A4000",[[16,448]]],
+["NVIDIA data center","H200",[[141,4800]]],["NVIDIA data center","H100 SXM",[[80,3350]]],["NVIDIA data center","H100 PCIe",[[80,2000]]],["NVIDIA data center","A100",[[80,2039],[40,1555]]],["NVIDIA data center","L40S",[[48,864]]],["NVIDIA data center","L4",[[24,300]]],["NVIDIA data center","Tesla V100",[[32,900],[16,900]]],["NVIDIA data center","Tesla P40",[[24,347]]],["NVIDIA data center","Tesla T4",[[16,320]]],
+["AMD Radeon","Radeon RX 9070 XT",[[16,640]]],["AMD Radeon","Radeon RX 9070",[[16,640]]],["AMD Radeon","Radeon RX 9060 XT",[[16,320],[8,320]]],["AMD Radeon","Radeon RX 7900 XTX",[[24,960]]],["AMD Radeon","Radeon RX 7900 XT",[[20,800]]],["AMD Radeon","Radeon RX 7900 GRE",[[16,576]]],["AMD Radeon","Radeon RX 7800 XT",[[16,624]]],["AMD Radeon","Radeon RX 7700 XT",[[12,432]]],["AMD Radeon","Radeon RX 7600 XT",[[16,288]]],["AMD Radeon","Radeon RX 7600",[[8,288]]],["AMD Radeon","Radeon RX 6950 XT",[[16,576]]],["AMD Radeon","Radeon RX 6900 XT",[[16,512]]],["AMD Radeon","Radeon RX 6800 XT",[[16,512]]],["AMD Radeon","Radeon RX 6800",[[16,512]]],["AMD Radeon","Radeon RX 6750 XT",[[12,432]]],["AMD Radeon","Radeon RX 6700 XT",[[12,384]]],["AMD Radeon","Radeon RX 6650 XT",[[8,280]]],["AMD Radeon","Radeon RX 6600 XT",[[8,256]]],["AMD Radeon","Radeon RX 6600",[[8,224]]],["AMD Radeon","Radeon VII",[[16,1024]]],
+["AMD workstation","Radeon AI PRO R9700",[[32,640]]],["AMD workstation","Radeon PRO W7900",[[48,864]]],["AMD workstation","Radeon PRO W7800",[[32,576]]],["AMD workstation","Instinct MI50",[[32,1024],[16,1024]]],
+["Intel Arc","Arc Pro B70",[[32,608]]],["Intel Arc","Arc Pro B60",[[24,456]]],["Intel Arc","Arc Pro B50",[[16,224]]],["Intel Arc","Arc B580",[[12,456]]],["Intel Arc","Arc B570",[[10,380]]],["Intel Arc","Arc A770",[[16,560],[8,512]]],["Intel Arc","Arc A750",[[8,512]]],["Intel Arc","Arc A580",[[8,512]]],["Intel Arc","Arc A380",[[6,186]]]
+];
+const OTHER_MEM = [2,3,4,6,8,10,11,12,16,20,24,32,48,64,80,96,128];
+
+/* Platforms: ch = 64-bit memory channels, mts = default speed. Unified chips: bw GB/s, frac = share of memory the GPU may use, mem = sold memory sizes */
+const P = {
+am5:{l:"AM5 desktop, DDR5 dual-channel",ch:2,mts:6000},
+am4:{l:"AM4 desktop, DDR4 dual-channel",ch:2,mts:3200},
+lga1851:{l:"LGA1851 desktop, DDR5 dual-channel",ch:2,mts:6400},
+lga1700:{l:"LGA1700 desktop, DDR5 dual-channel (enter 3200 MT/s if you use DDR4)",ch:2,mts:5600},
+lga1200:{l:"LGA1200 desktop, DDR4 dual-channel",ch:2,mts:3200},
+ddr4old:{l:"Older desktop, DDR4 dual-channel",ch:2,mts:2666},
+tr4:{l:"Threadripper, DDR4 quad-channel",ch:4,mts:3200},
+wrx80:{l:"Threadripper PRO 5000WX, DDR4 8-channel",ch:8,mts:3200},
+trx50:{l:"Threadripper 7000, DDR5 quad-channel",ch:4,mts:5200},
+trx50b:{l:"Threadripper 9000, DDR5 quad-channel",ch:4,mts:6400},
+wrx90:{l:"Threadripper PRO 7000WX, DDR5 8-channel",ch:8,mts:5200},
+wrx90b:{l:"Threadripper PRO 9000WX, DDR5 8-channel",ch:8,mts:6400},
+milan:{l:"EPYC 7003, DDR4 8-channel",ch:8,mts:3200},
+genoa:{l:"EPYC 9004, DDR5 12-channel",ch:12,mts:4800},
+turin:{l:"EPYC 9005, DDR5 12-channel",ch:12,mts:6000},
+xw2:{l:"Xeon W-2400/2500, DDR5 quad-channel",ch:4,mts:4800},
+xw3:{l:"Xeon W-3400/3500, DDR5 8-channel",ch:8,mts:4800},
+xeon6:{l:"Xeon 6, DDR5 8-channel",ch:8,mts:6400},
+xeonold:{l:"Xeon, DDR4 6-channel",ch:6,mts:2933},
+mtl:{l:"Core Ultra laptop (Meteor Lake), LPDDR5X",ch:2,mts:7467},
+arlh:{l:"Core Ultra 200H laptop, LPDDR5X",ch:2,mts:7467},
+arlhx:{l:"Core Ultra 200HX laptop, DDR5 dual-channel",ch:2,mts:6400},
+lnl:{l:"Core Ultra 200V laptop (Lunar Lake), LPDDR5X on package",ch:2,mts:8533,mem:[16,32]},
+ptl:{l:"Core Ultra series 3 laptop (Panther Lake), LPDDR5X",ch:2,mts:8533},
+ilp5:{l:"Intel laptop, DDR5 dual-channel",ch:2,mts:5200},
+ilp4:{l:"Intel laptop, DDR4 dual-channel",ch:2,mts:3200},
+strixpt:{l:"Ryzen AI 300 laptop, LPDDR5X",ch:2,mts:7500},
+gorgonpt:{l:"Ryzen AI 400 laptop, LPDDR5X",ch:2,mts:8533},
+alp5:{l:"Ryzen laptop, DDR5 dual-channel",ch:2,mts:5600},
+alp4:{l:"Ryzen laptop, DDR4 dual-channel",ch:2,mts:3200},
+sdx:{l:"Snapdragon X laptop, LPDDR5X",ch:2,mts:8448},
+sdx2:{l:"Snapdragon X2 Elite laptop, LPDDR5X",ch:2,mts:9523},
+sdx2e:{l:"Snapdragon X2 Elite Extreme laptop, LPDDR5X 192-bit",ch:3,mts:9523},
+gen:{l:"Desktop, DDR5 dual-channel",ch:2,mts:5600},odd4:{l:"Desktop, DDR4 dual-channel",ch:2,mts:3200},olx:{l:"Laptop, LPDDR5X",ch:2,mts:7500},oq5:{l:"Workstation, DDR5 quad-channel",ch:4,mts:5200},oo5:{l:"Workstation, DDR5 8-channel",ch:8,mts:5200},os5:{l:"Server, DDR5 12-channel",ch:12,mts:4800},
+m1:{u:1,apple:1,bw:68,mem:[8,16]},m1pro:{u:1,apple:1,bw:200,mem:[16,32]},m1max:{u:1,apple:1,bw:400,mem:[32,64]},m1ultra:{u:1,apple:1,bw:800,mem:[64,128]},
+m2:{u:1,apple:1,bw:100,mem:[8,16,24]},m2pro:{u:1,apple:1,bw:200,mem:[16,32]},m2max:{u:1,apple:1,bw:400,mem:[32,64,96]},m2ultra:{u:1,apple:1,bw:800,mem:[64,128,192]},
+m3:{u:1,apple:1,bw:100,mem:[8,16,24]},m3pro:{u:1,apple:1,bw:150,mem:[18,36]},m3max30:{u:1,apple:1,bw:300,mem:[36,96]},m3max40:{u:1,apple:1,bw:400,mem:[48,64,128]},m3ultra:{u:1,apple:1,bw:819,mem:[96,256,512]},
+m4:{u:1,apple:1,bw:120,mem:[16,24,32]},m4pro:{u:1,apple:1,bw:273,mem:[24,48,64]},m4max32:{u:1,apple:1,bw:410,mem:[36]},m4max40:{u:1,apple:1,bw:546,mem:[48,64,128]},
+m5:{u:1,apple:1,bw:153,mem:[16,24,32]},m5pro:{u:1,apple:1,bw:307,mem:[24,48,64]},m5max32:{u:1,apple:1,bw:460,mem:[36]},m5max40:{u:1,apple:1,bw:614,mem:[48,64,128]},m5ultra:{u:1,apple:1,bw:1200,mem:[96,256,512]},
+strixhalo:{u:1,bw:256,frac:.75,mem:[32,64,128],gname:"Radeon 8060S built-in GPU"},
+gorgonhalo:{u:1,bw:273,frac:.83,mem:[64,128,192],gname:"Radeon built-in GPU"},
+gb10:{u:1,bw:273,frac:.9,mem:[128],gname:"Blackwell built-in GPU"},
+n1x:{u:1,bw:300,frac:.75,mem:[32,64,128],gname:"Blackwell built-in GPU"},
+n1x18:{u:1,bw:273,frac:.75,mem:[24,32],gname:"Blackwell built-in GPU"}
+};
+/* processors: group, series, platform (when every model shares one), models (name, or [name, platform]) */
+const CPUF = [
+["AMD desktop","Ryzen 9000 series (AM5)","am5",["Ryzen 5 9600","Ryzen 5 9600X","Ryzen 7 9700X","Ryzen 7 9800X3D","Ryzen 9 9900X","Ryzen 9 9900X3D","Ryzen 9 9950X","Ryzen 9 9950X3D"]],
+["AMD desktop","Ryzen 8000G series (AM5)","am5",["Ryzen 5 8500G","Ryzen 5 8600G","Ryzen 7 8700G"]],
+["AMD desktop","Ryzen 7000 series (AM5)","am5",["Ryzen 5 7600","Ryzen 5 7600X","Ryzen 7 7700","Ryzen 7 7700X","Ryzen 7 7800X3D","Ryzen 9 7900","Ryzen 9 7900X","Ryzen 9 7900X3D","Ryzen 9 7950X","Ryzen 9 7950X3D"]],
+["AMD desktop","Ryzen 5000 series (AM4)","am4",["Ryzen 5 5500","Ryzen 5 5600","Ryzen 5 5600X","Ryzen 5 5600G","Ryzen 7 5700X","Ryzen 7 5700X3D","Ryzen 7 5800X","Ryzen 7 5800X3D","Ryzen 9 5900X","Ryzen 9 5950X"]],
+["AMD desktop","Ryzen 1000 to 3000 series (AM4)","am4",["Ryzen 5 1600","Ryzen 5 2600","Ryzen 7 2700X","Ryzen 5 3600","Ryzen 7 3700X","Ryzen 9 3900X","Ryzen 9 3950X"]],
+["Intel desktop","Core Ultra 200S (LGA1851)","lga1851",["Core Ultra 5 225","Core Ultra 5 245K","Core Ultra 7 265K","Core Ultra 9 285K"]],
+["Intel desktop","Core 14th gen (LGA1700)","lga1700",["Core i3-14100","Core i5-14400","Core i5-14600K","Core i7-14700K","Core i9-14900K"]],
+["Intel desktop","Core 13th gen (LGA1700)","lga1700",["Core i3-13100","Core i5-13400","Core i5-13600K","Core i7-13700K","Core i9-13900K"]],
+["Intel desktop","Core 12th gen (LGA1700)","lga1700",["Core i3-12100","Core i5-12400","Core i5-12600K","Core i7-12700K","Core i9-12900K"]],
+["Intel desktop","Core 10th and 11th gen (LGA1200)","lga1200",["Core i5-10400","Core i7-10700K","Core i9-10900K","Core i5-11400","Core i7-11700K","Core i9-11900K"]],
+["Intel desktop","Core 6th to 9th gen","ddr4old",["Core i7-6700K","Core i7-7700K","Core i5-8400","Core i7-8700K","Core i5-9600K","Core i7-9700K","Core i9-9900K"]],
+["Apple Silicon","Apple M5","",[["M5","m5"],["M5 Pro","m5pro"],["M5 Max (32-core GPU)","m5max32"],["M5 Max (40-core GPU)","m5max40"],["M5 Ultra","m5ultra"]]],
+["Apple Silicon","Apple M4","",[["M4","m4"],["M4 Pro","m4pro"],["M4 Max (32-core GPU)","m4max32"],["M4 Max (40-core GPU)","m4max40"]]],
+["Apple Silicon","Apple M3","",[["M3","m3"],["M3 Pro","m3pro"],["M3 Max (30-core GPU)","m3max30"],["M3 Max (40-core GPU)","m3max40"],["M3 Ultra","m3ultra"]]],
+["Apple Silicon","Apple M2","",[["M2","m2"],["M2 Pro","m2pro"],["M2 Max","m2max"],["M2 Ultra","m2ultra"]]],
+["Apple Silicon","Apple M1","",[["M1","m1"],["M1 Pro","m1pro"],["M1 Max","m1max"],["M1 Ultra","m1ultra"]]],
+["Unified-memory PCs","AMD Ryzen AI Max","",[["Ryzen AI Max 385","strixhalo"],["Ryzen AI Max 390","strixhalo"],["Ryzen AI Max+ 395","strixhalo"],["Ryzen AI Max+ PRO 495","gorgonhalo"]]],
+["Unified-memory PCs","NVIDIA Spark","",[["DGX Spark (GB10)","gb10"],["RTX Spark N1X (20-core)","n1x"],["RTX Spark N1X (18-core)","n1x18"]]],
+["Laptops","Intel Core Ultra laptop","",[["Core Ultra 5 125H","mtl"],["Core Ultra 7 155H","mtl"],["Core Ultra 9 185H","mtl"],["Core Ultra 5 226V","lnl"],["Core Ultra 7 258V","lnl"],["Core Ultra 9 288V","lnl"],["Core Ultra 7 255H","arlh"],["Core Ultra 9 285H","arlh"],["Core Ultra 9 275HX","arlhx"],["Core Ultra X7 358H","ptl"],["Core Ultra X9 388H","ptl"]]],
+["Laptops","Intel Core laptop, 12th to 14th gen","ilp5",["Core i5-12500H","Core i7-12700H","Core i7-13700H","Core i9-13900HX","Core i7-14700HX","Core i9-14900HX"]],
+["Laptops","Intel Core laptop, 10th and 11th gen","ilp4",["Core i5-1135G7","Core i7-1165G7","Core i7-10750H","Core i7-11800H"]],
+["Laptops","AMD Ryzen AI laptop","strixpt",["Ryzen AI 7 350","Ryzen AI 9 365","Ryzen AI 9 HX 370"]],
+["Laptops","AMD Ryzen laptop","",[["Ryzen 5 5600H","alp4"],["Ryzen 7 5800H","alp4"],["Ryzen 7 7840HS","alp5"],["Ryzen 7 8845HS","alp5"],["Ryzen 9 7945HX","alp5"],["Ryzen 9 9955HX","alp5"]]],
+["Laptops","Qualcomm Snapdragon","",[["Snapdragon X Plus","sdx"],["Snapdragon X Elite","sdx"],["Snapdragon X2 Elite","sdx2"],["Snapdragon X2 Elite Extreme","sdx2e"]]],
+["Workstation and server","AMD Threadripper 9000","trx50b",["Threadripper 9960X","Threadripper 9970X","Threadripper 9980X"]],
+["Workstation and server","AMD Threadripper PRO 9000WX","wrx90b",["Threadripper PRO 9975WX","Threadripper PRO 9985WX","Threadripper PRO 9995WX"]],
+["Workstation and server","AMD Threadripper 7000","trx50",["Threadripper 7960X","Threadripper 7970X","Threadripper 7980X"]],
+["Workstation and server","AMD Threadripper PRO 7000WX","wrx90",["Threadripper PRO 7975WX","Threadripper PRO 7985WX","Threadripper PRO 7995WX"]],
+["Workstation and server","AMD Threadripper PRO 5000WX","wrx80",["Threadripper PRO 5965WX","Threadripper PRO 5975WX","Threadripper PRO 5995WX"]],
+["Workstation and server","AMD EPYC 9005","turin",["EPYC 9355","EPYC 9555","EPYC 9575F","EPYC 9755"]],
+["Workstation and server","AMD EPYC 9004","genoa",["EPYC 9354","EPYC 9554","EPYC 9654"]],
+["Workstation and server","AMD EPYC 7003","milan",["EPYC 7313","EPYC 7543","EPYC 7763"]],
+["Workstation and server","Intel Xeon W-2400 and W-2500","xw2",["Xeon w5-2455X","Xeon w7-2495X"]],
+["Workstation and server","Intel Xeon W-3400 and W-3500","xw3",["Xeon w7-3465X","Xeon w9-3495X"]],
+["Not listed","Other processor (choose its memory setup)","",[["Desktop, DDR5 dual-channel","gen"],["Desktop, DDR4 dual-channel","odd4"],["Laptop, DDR5","ilp5"],["Laptop, DDR4","ilp4"],["Laptop, LPDDR5X","olx"],["Workstation, DDR5 quad-channel","oq5"],["Workstation, DDR5 8-channel","oo5"],["Server, DDR5 12-channel","os5"]]]
+];
+const cpuModels = f => f[3].map(m => Array.isArray(m) ? m : [m, f[2]]);
+const RAMS = [8,12,16,18,24,32,36,48,64,96,128,192,256,384,512,768,1024,1536];
+
+const QS = [
+{k:"bf16",n:"BF16",b:16,t:"unquantized"},{k:"q8",n:"Q8_0",b:8.5,t:"near-lossless"},{k:"q6",n:"Q6_K",b:6.56,t:"excellent"},{k:"q5",n:"Q5_K_M",b:5.69,t:"very good"},
+{k:"q4",n:"Q4_K_M",b:4.85,t:"good, the usual choice"},{k:"q3",n:"Q3_K_M",b:3.91,t:"noticeable quality loss"},{k:"q2",n:"IQ2_M",b:2.7,t:"heavy quality loss"}];
+const QK = Object.fromEntries(QS.map(q=>[q.k,q]));
+
+const MET = {
+ii:{n:"Intelligence Index v5.1",s:"Index"},
+bc:{n:"AA-Briefcase",s:"Briefcase",d:"agentic knowledge work, Elo, part of the Index"},
+tb41:{n:"Terminal-Bench 4.1",s:"TB 4.1",d:"agentic coding in a terminal, part of the Index"},
+fc2:{n:"FrontierCode-AA 2.0",s:"FC 2.0",d:"coding, part of the Index"},
+hled:{n:"HLE-Diamond",s:"HLE-D",d:"hard expert questions, part of the Index"},
+gpqa:{n:"GPQA Diamond",s:"GPQA",d:"graduate-level science questions"},
+mmmu:{n:"MMMU-Pro",s:"MMMU",d:"image understanding"},ifb:{n:"IFBench",s:"IFBench",d:"following instructions"},
+gdp:{n:"GDPval-AA",s:"GDPval",d:"knowledge work, Elo, legacy"},
+hle:{n:"Humanity's Last Exam",s:"HLE",d:"legacy"},lcb:{n:"LiveCodeBench",s:"LCB",d:"coding, legacy"},tbh:{n:"Terminal-Bench Hard",s:"TB Hard",d:"agentic coding, legacy"},
+lcr:{n:"AA-LCR",s:"LCR",d:"long-context reasoning, legacy"},t2:{n:"τ²-Bench Telecom",s:"τ²",d:"tool use, legacy"},aime:{n:"AIME 2025",s:"AIME",d:"competition maths, legacy"}};
+const SCORE_KEYS = Object.keys(MET);
+const ELO = new Set(["bc","gdp"]);
+const fmt = (k,x) => ELO.has(k) ? String(Math.round(x)) : x.toFixed(1);
+const scaleMax = k => k==="ii" ? 50 : ELO.has(k) ? 2000 : 100;
+
+/* where each developer is based; fine-tunes of a Chinese base model by American developers are not counted as American */
+const US = new Set(["Amazon","Allen Institute for AI","Arcee AI","Deep Cogito","Google","IBM","Liquid AI","Meta","Microsoft","NVIDIA","Nous Research","OpenAI","Perplexity","Prime Intellect","Reflection","Reka AI","ServiceNow","Thinking Machines"]);
+const CN = new Set(["Alibaba","Baidu","DeepSeek","InclusionAI","Kimi","LongCat","MiniMax","Nanbeige","OpenBMB","Shanghai Innovation Institute","StepFun","Tencent","Xiaomi","Z.ai"]);
+const DERIV = new Set(["intellect-3","r1-1776","cogito-v2-1"]);
+const origin = r => DERIV.has(r.s) ? null : US.has(r.c) ? "us" : CN.has(r.c) ? "cn" : null;
+/* each category ranks by its first benchmark; later ones are used only when no model from that country with the first one fits */
+const CATS = [
+ {n:"Knowledge work",m:["bc","gdp"],d:"AA-Briefcase: multi-week business tasks producing spreadsheets, decks and memos"},
+ {n:"Coding",m:["tb41","tbh","lcb"],d:"Terminal-Bench 4.1: agentic coding tasks in a terminal"},
+ {n:"Overall",m:["ii","gpqa"],d:"Intelligence Index v5.1: Artificial Analysis' headline score"}];
+const TIER = {gpu:"GPU",uni:"GPU (unified)",unilim:"Raise GPU limit",split:"GPU + RAM",cpu:"CPU + RAM",no:"Too big"};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => String(s).toLowerCase().replace(/\(r\)|\(tm\)|®|™/g,"").replace(/\b(nvidia|geforce|amd|radeon|intel|graphics|apple|processor|cpu|gpu|chip|card)\b/g,"").replace(/[^a-z0-9+]/g,"");
+const gb = x => x>=100 ? Math.round(x)+" GB" : (x>=10 ? x.toFixed(0) : x.toFixed(1))+" GB";
+const fp = p => p>=1000 ? (p/1000).toFixed(p%1000?1:0)+"T" : (p>=10?Math.round(p):+p.toFixed(1))+"B";
+const tps = t => t>=100 ? Math.round(t/10)*10 : t>=10 ? Math.round(t) : t.toFixed(1);
+
+/* fill pickers */
+$("cpuf").innerHTML = [...new Set(CPUF.map(f=>f[0]))].map(gr=>`<optgroup label="${esc(gr)}">${CPUF.filter(f=>f[0]===gr).map(f=>`<option value="${esc(f[1])}">${esc(f[1])}</option>`).join("")}</optgroup>`).join("");
+$("cpuf").value = "Ryzen 7000 series (AM5)";
+function fillModels(pref){
+  const sel=$("cpum"), cur=pref||sel.value, fam=CPUF.find(f=>f[1]===$("cpuf").value)||CPUF[0], ms=cpuModels(fam);
+  const pick = ms.some(m=>m[0]===cur) ? cur : ms[0][0];
+  sel.innerHTML = ms.map(m=>`<option value="${esc(m[0])}"${m[0]===pick?" selected":""}>${esc(m[0])}</option>`).join("");
+  sel.disabled = ms.length<2;
+}
+function curCPU(){
+  const fam=CPUF.find(f=>f[1]===$("cpuf").value)||CPUF[0], ms=cpuModels(fam), m=ms.find(x=>x[0]===$("cpum").value)||ms[0];
+  return {name:m[0],k:m[1],sure:1,other:fam[0]==="Not listed"};
+}
+$("gpu").innerHTML = `<option value="none">None / integrated graphics</option>` +
+  [...new Set(GPUS.map(g=>g[0]))].map(gr=>`<optgroup label="${esc(gr)}">${GPUS.filter(g=>g[0]===gr).map(g=>`<option value="${esc(g[1])}">${esc(g[1])}</option>`).join("")}</optgroup>`).join("") +
+  `<optgroup label="Not listed"><option value="other">Other card (choose its memory)</option></optgroup>`;
+$("gpu").value = "RTX 4070 Super";
+function fillMem(){
+  const sel=$("gmem"), cur=+sel.value, g=GPUS.find(x=>x[1]===$("gpu").value);
+  const opts = g ? g[2].map(v=>v[0]).sort((a,b)=>a-b) : OTHER_MEM;
+  const pick = opts.includes(cur) ? cur : g ? g[2][0][0] : 8;
+  sel.innerHTML = opts.map(v=>`<option value="${v}"${v===pick?" selected":""}>${v} GB</option>`).join("");
+  sel.disabled = opts.length<2;
+}
+/* turns a card typed into the earlier text box into the dropdown choice */
+function legacyGPU(t){
+  const s=String(t||"").toLowerCase(), m=s.match(/(\d+)\s*gb/), v=m?+m[1]:0;
+  if(!s.trim()||/^(none|no|integrated|igpu)/.test(s)) return ["none",0];
+  const n=norm(t); let hit=null;
+  for(const g of GPUS){const k=norm(g[1]); if(n.includes(k)&&(!hit||k.length>norm(hit[1]).length)) hit=g;}
+  return hit ? [hit[1],v] : ["other",v];
+}
+$("cy").innerHTML = SCORE_KEYS.map(k=>`<option value="${k}"${k==="gpqa"?" selected":""}>${esc(MET[k].n)}</option>`).join("");
+$("rank").innerHTML = SCORE_KEYS.map(k=>`<option value="${k}">${esc(MET[k].n)}${MET[k].d?" – "+esc(MET[k].d):""}</option>`).join("")+`<option value="speed">Estimated speed</option><option value="size">Memory needed</option>`;
+
+function guessCPU(t){
+  const s = t.toLowerCase();
+  let m;
+  if(m=s.match(/\bm([1-5])\s*(pro|max|ultra)?\b/)){const n=m[1],tier=m[2]||""; let k="m"+n+tier; if(tier==="max"&&n>2) k+= /\b(30|32)[- ]?core/.test(s)?(n==3?"30":"32"):"40"; return P[k]?k:null;}
+  if(/dgx spark|gb10/.test(s)) return "gb10";
+  if(/rtx spark|n1x/.test(s)) return /18[- ]?core/.test(s)?"n1x18":"n1x";
+  if(m=s.match(/ai max\+?\s*(pro\s*)?(\d)\d\d/)) return m[2]>=4?"gorgonhalo":"strixhalo";
+  if(/x2 elite extreme/.test(s)) return "sdx2e";
+  if(/snapdragon x2|x2 elite/.test(s)) return "sdx2";
+  if(/snapdragon|x elite|x plus/.test(s)) return "sdx";
+  if(m=s.match(/threadripper\s*pro\s*(\d)/)) return m[1]==9?"wrx90b":m[1]==7?"wrx90":"wrx80";
+  if(m=s.match(/threadripper\s*(\d)/)) return m[1]==9?"trx50b":m[1]==7?"trx50":"tr4";
+  if(m=s.match(/epyc\s*9\d\d(\d)/)) return m[1]==5?"turin":"genoa";
+  if(/epyc\s*7/.test(s)) return "milan";
+  if(/epyc\s*4/.test(s)) return "am5";
+  if(/xeon\s*w\d?-?3/.test(s)) return "xw3";
+  if(/xeon\s*w\d?-?2/.test(s)) return "xw2";
+  if(/xeon\s*6/.test(s)) return "xeon6";
+  if(/xeon/.test(s)) return "xeonold";
+  if(m=s.match(/ryzen\s*ai\s*\d?\s*(hx\s*)?(\d)\d\d/)) return m[2]>=4?"gorgonpt":"strixpt";
+  if(m=s.match(/ryzen\s*\d?\s*(pro\s*)?(\d)(\d{3})\s*([a-z0-9]*)/)){const g=+m[2],suf=m[4]; if(/^(h|hs|hx|u)$/.test(suf)) return g>=6?"alp5":"alp4"; return g>=7?"am5":"am4";}
+  if(m=s.match(/core\s*ultra\s*x?[3579]\s*(\d)\d\d\s*([a-z]*)/)){const g=m[1],suf=m[2]; if(g==3) return "ptl"; if(g==1) return "mtl"; if(suf==="v") return "lnl"; if(suf==="hx") return "arlhx"; if(/^(h|u)$/.test(suf)) return "arlh"; return "lga1851";}
+  if(m=s.match(/i[3579]\s*-?\s*(\d{4,5})\s*([a-z]*)/)){const d=m[1],g=d.length==5?+d.slice(0,2):+d[0],suf=m[2]; if(/^(h|hx|hk|u|p|hs)$/.test(suf)) return g>=12?"ilp5":"ilp4"; return g>=12?"lga1700":g>=10?"lga1200":"ddr4old";}
+  if(m=s.match(/core\s*[3579]\s*(\d)\d\d\s*([a-z]*)/)) return /^(h|u|hx)$/.test(m[2])?"ilp5":"lga1700";
+  return null;
+}
+/* turns a processor typed into the earlier text box into the dropdown choice */
+function legacyCPU(t){
+  const n=norm(t); if(!n) return null; let hit=null, hl=0;
+  for(const f of CPUF) if(f[0]!=="Not listed") for(const m of cpuModels(f)){ const k=norm(m[0]);
+    const ok = k===n || (k.length>3 && n.includes(k)) || (n.length>4 && k.includes(n));
+    const score = k===n ? 999 : k.length;
+    if(ok && score>hl){ hit=[f[1],m[0]]; hl=score; } }
+  if(hit) return hit;
+  const g=guessCPU(t);
+  if(g) for(const f of CPUF){ const m=cpuModels(f).find(x=>x[1]===g); if(m) return [f[1],m[0]]; }
+  return null;
+}
+function selectedGPU(){
+  const val=$("gpu").value; if(!val||val==="none") return null;
+  const g=GPUS.find(x=>x[1]===val), v=+$("gmem").value||8;
+  if(!g) return {name:"Other card",v,bw:Math.round(Math.min(1000,Math.max(150,v*30))),other:1};
+  const variant=g[2].find(x=>x[0]===v)||g[2][0];
+  return {name:g[1],v:variant[0],bw:variant[1]};
+}
+
+/* hardware model */
+function hardware(){
+  const c = curCPU(), pl = P[c.k], ram = +$("ram").value, H = {cpu:c, pl, ram};
+  const ovr = id => { const v = parseFloat($(id).value); return v>0 ? v : null; };
+  if(pl.u){
+    H.kind="unified"; H.bw = pl.bw;
+    const frac = pl.apple ? (ram<=36?.67:.75) : pl.frac;
+    H.max = ram - Math.max(6, ram*.1);
+    H.gpuMem = $("rais").checked ? H.max : ram*frac;
+    H.ramBW = H.gpuBW = pl.bw;
+    return H;
+  }
+  H.mts = ovr("mts")||pl.mts; H.ch = ovr("chn")||pl.ch; H.ramBW = H.ch*8*H.mts/1000;
+  H.ramUse = ram - Math.max(4, ram*.15);
+  const g = selectedGPU(); H.gpu = g;
+  if(g){ H.n = +$("gcount").value; H.vram = g.v; H.gpuBW = ovr("gbw")||g.bw; H.gpuMem = H.n*(g.v-.6); H.kind="dgpu"; return H; }
+  H.kind="cpu"; H.gpuMem=0; return H;
+}
+
+/* per-model fit */
+function fitAt(r,q,H,ctx){
+  const pe = r.a ? Math.sqrt(r.p*r.a) : r.p;
+  const w = r.p*q.b/8/1.0737, kv = ctx*.045*Math.pow(pe,.45)/1024, oh = .5+.08*Math.sqrt(r.p);
+  const need = w+kv+oh, act = (r.a||r.p)*q.b/8, kvr = kv*1.07*.5;
+  const f = {q,w,kv,oh,need,tier:"no",g:0,t:0};
+  if(H.kind==="unified"){
+    if(need<=H.gpuMem) f.tier="uni"; else if(need<=H.max) f.tier="unilim";
+    if(f.tier!=="no") f.t = 1/((act+kvr)/(H.bw*(H.pl.apple?.65:.6))+.003);
+    return f;
+  }
+  if(H.kind==="dgpu" && need<=H.gpuMem){ f.tier="gpu"; f.g=1; f.t=1/((act+kvr)/(H.gpuBW*.7)+.002); return f; }
+  const cap = (H.kind==="dgpu"?H.gpuMem:0)+H.ramUse;
+  if(need<=cap){
+    const g = H.kind==="dgpu" ? Math.max(0,Math.min(1,(H.gpuMem-kv-oh)/w)) : 0;
+    f.g = g;
+    if(g<.05){ f.tier="cpu"; f.t = 1/((act+kvr)/(H.ramBW*.55)+.004); }
+    else { f.tier="split"; f.t = 1/((act*g+kvr)/(H.gpuBW*.7)+act*(1-g)/(H.ramBW*.55)+.003); }
+  }
+  return f;
+}
+function choose(r,H,ctx,qsel){
+  if(qsel!=="auto") return fitAt(r,QK[qsel],H,ctx);
+  const small = r.p<=4, ok = t => t!=="no";
+  if(H.kind!=="cpu") for(const k of (small?["q8","q6","q5","q4"]:["q6","q5","q4"])){const f=fitAt(r,QK[k],H,ctx); if(f.tier==="gpu"||f.tier==="uni") return f;}
+  for(const k of (H.kind==="cpu"&&small?["q8","q4"]:["q4"])){const f=fitAt(r,QK[k],H,ctx); if(ok(f.tier)) return f;}
+  for(const k of ["q3","q2"]){const f=fitAt(r,QK[k],H,ctx); if(ok(f.tier)) return f;}
+  return fitAt(r,QK.q4,H,ctx);
+}
+const best = (r,k) => { let o=null; for(const v of r.v){ const x = k==="ii"?v.ii:(v.sc||{})[k]; if(x!=null && (!o||x>o.x)) o={x,v}; } return o; };
+const speedWord = t => t>=30?"fast":t>=12?"comfortable":t>=5?"usable":t>=2?"slow":"very slow";
+
+let rows=[], H=null, open=new Set(), shown=[];
+
+function compute(){
+  H = hardware();
+  const ctx = +$("ctx").value, qsel = $("quant").value;
+  rows = M.map(r=>{const f=choose(r,H,ctx,qsel); return {r,f,ii:best(r,"ii"),gp:best(r,"gpqa")};});
+  renderHW(); renderTop(); renderRecs(); renderTable(); draw();
+  save();
+}
+
+function renderHW(){
+  const c=H.cpu, pl=H.pl;
+  $("cpudet").innerHTML = pl.u ? `<b>${esc(c.name)}</b> · unified memory, ${pl.bw} GB/s` : c.other ? `${esc(pl.l)} at ${H.mts} MT/s · <b>${Math.round(H.ramBW)} GB/s</b>. Set your RAM speed under Advanced settings if it differs.` :
+    `${esc(pl.l)} · <b>${Math.round(H.ramBW)} GB/s</b>`;
+  $("gpu").hidden = !!pl.u;
+  $("gpurow").hidden = !!pl.u || $("gpu").value==="none";
+  $("gbw").disabled = !!pl.u;
+  $("mts").disabled = $("chn").disabled = !!pl.u;
+  $("rais").disabled = !pl.u;
+  $("mts").placeholder = pl.u?"":pl.mts; $("chn").placeholder = pl.u?"":pl.ch;
+  if(pl.u){ $("gpudet").innerHTML = `Uses the ${esc(pl.gname||"built-in GPU")} and shared memory${pl.gname?"":" (Apple GPU)"}`; }
+  else if(H.kind==="dgpu"){ $("gpudet").innerHTML = `${H.vram} GB at <b>${Math.round(H.gpuBW)} GB/s</b>${H.n>1?` · ${H.n} cards, ${H.n*H.vram} GB total`:""}${H.gpu.other&&!parseFloat($("gbw").value)?". Bandwidth is a guess: enter your card's under Advanced settings.":""}`; $("gbw").placeholder=H.gpu.bw||""; }
+  else { $("gpudet").textContent = "No graphics card: models run on the processor from system RAM."; $("gbw").placeholder=""; }
+  $("ramlab").textContent = pl.u ? "Unified memory" : "System RAM";
+  $("ramdet").innerHTML = pl.u ? `GPU can use about <b>${Math.round(H.gpuMem)} GB</b>${$("rais").checked?" (limit raised)":""}` :
+    `About <b>${Math.round(H.ramUse)} GB</b> free for models after the operating system`;
+}
+
+function fillRam(){
+  const c = curCPU(), pl=P[c.k], sel=$("ram"), cur=+sel.value||32;
+  const opts = pl.mem || RAMS;
+  const pick = opts.includes(cur)?cur:opts.reduce((a,b)=>Math.abs(b-cur)<Math.abs(a-cur)?b:a);
+  sel.innerHTML = opts.map(v=>`<option value="${v}"${v===pick?" selected":""}>${v>=1024?v/1024+" TB":v+" GB"}</option>`).join("");
+}
+
+function renderTop(){
+  const fit = rows.filter(x=>x.f.tier!=="no");
+  const onG = fit.filter(x=>x.f.tier==="gpu"||x.f.tier==="uni").length;
+  const fast = fit.filter(x=>x.f.t>=12).length;
+  $("finding").textContent = `Your machine can run ${fit.length} of the ${rows.length} benchmarked open models`;
+  const memLine = H.kind==="unified" ? `${Math.round(H.gpuMem)} GB` : H.kind==="dgpu" ? `${Math.round(H.gpuMem)} + ${Math.round(H.ramUse)} GB` : `${Math.round(H.ramUse)} GB`;
+  const memSub = H.kind==="unified" ? "usable by the GPU" : H.kind==="dgpu" ? "GPU + RAM usable" : "RAM usable";
+  const st = H.kind==="cpu" ? [[fit.length,"run on the processor from RAM"],[fast,"at 12+ tokens per second"],[memLine,memSub]]
+    : [[onG,"fit fully in GPU memory"],[fit.length-onG, H.kind==="unified"?"need a raised GPU limit":"spill into system RAM"],[fast,"at 12+ tokens per second"],[memLine,memSub]];
+  $("stats").innerHTML = st.map(s=>`<div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div>`).join("");
+}
+
+/* best model for one category from one country ("us", "cn") or with an uncensored build ("ab"):
+   usable speed at Q4+ first, then any speed at Q4+, then anything that fits */
+function recommend(co, chain){
+  const fit = rows.filter(x=>x.f.tier!=="no" && (co==="ab" ? !!x.r.ab : origin(x.r)===co));
+  const pools = [fit.filter(x=>x.f.q.b>=4.8 && x.f.t>=5), fit.filter(x=>x.f.q.b>=4.8), fit];
+  for(const pool of pools) for(const k of chain){
+    const c = pool.map(x=>({x,b:best(x.r,k)})).filter(o=>o.b && o.b.x>0).sort((a,b)=>b.b.x-a.b.x||b.x.f.t-a.x.f.t)[0];
+    if(c) return {x:c.x,k,b:c.b};
+  }
+  return null;
+}
+const art = n => /^[AEIOU]/.test(n) ? "an" : "a";
+function recEntry(co, p, cat){
+  const who = co==="us" ? "American" : co==="cn" ? "Chinese" : "Uncensored / abliterated";
+  const pool = co==="ab" ? "model with an uncensored build" : `${who} model`;
+  if(!p) return `<div class="rec none"><span class="who">${who}</span>No ${pool} with these scores fits this machine.</div>`;
+  const x=p.x, f=x.f, r=x.r, main=MET[cat.m[0]].n;
+  return `<div class="rec"><span class="who">${who}</span><button type="button" class="nm" data-s="${esc(r.s)}">${esc(r.n)}</button>
+<span class="mk">${esc(r.c)} · ${fp(r.p)}${r.a?`, ${fp(r.a)} active`:""}${p.b.v.l?` · ${esc(p.b.v.l)}`:""}</span>
+<span class="sc num">${fmt(p.k,p.b.x)}<small>${esc(MET[p.k].n)}${ELO.has(p.k)?" Elo":""}${co==="ab"?", original model":""}</small></span>
+${p.k!==cat.m[0]?`<span class="fb">No ${pool} with ${art(main)} ${esc(main)} score fits, so this is ranked by ${esc(MET[p.k].n)}.</span>`:""}
+${co==="ab"?`<a class="hf" href="https://huggingface.co/${esc(r.ab.id)}">${esc(r.ab.id)}</a>`:""}
+<span class="ft num">${esc(f.q.n)} · ${gb(f.need)} · ${esc(TIER[f.tier])} · <span class="${f.t<5?"slow":""}" style="display:inline;white-space:nowrap">~${tps(f.t)} tok/s</span></span></div>`;
+}
+function renderRecs(){
+  $("recs").innerHTML = CATS.map(c=>`<div class="cat"><h4>${esc(c.n)}</h4><p>${esc(c.d)}</p>${["us","cn","ab"].map(co=>recEntry(co,recommend(co,c.m),c)).join("")}</div>`).join("");
+}
+$("recs").addEventListener("click",e=>{const b=e.target.closest(".nm[data-s]"); if(b) openRow(b.dataset.s);});
+
+function sorted(){
+  const k=$("rank").value, qs=norm($("q").value), sv=$("show").value, all=sv==="all", hs=$("slow").checked;
+  let a = rows.filter(x=>(all||x.f.tier!=="no") && (sv!=="ab"||!!x.r.ab) && (!hs||x.f.tier==="no"||x.f.t>=2) && (!qs||norm(x.r.n+" "+x.r.c).includes(qs)));
+  const val = (x,m)=>{const b=best(x.r,m); return b?b.x:-1;};
+  if(k==="speed") a.sort((p,q)=>(q.f.tier!=="no")-(p.f.tier!=="no")||q.f.t-p.f.t);
+  else if(k==="size") a.sort((p,q)=>p.f.need-q.f.need);
+  else if(k==="ii") a.sort((p,q)=>(!!q.ii-!!p.ii)||val(q,"ii")-val(p,"ii")||val(q,"gpqa")-val(p,"gpqa"));
+  else a.sort((p,q)=>val(q,k)-val(p,k)||val(q,"ii")-val(p,"ii"));
+  return a;
+}
+function scoreCell(x,k,cls){
+  const b=best(x.r,k); if(!b) return `<td class="r ${cls||""}"></td>`;
+  return `<td class="r ${cls||""}">${fmt(k,b.x)}<span class="sb"><i style="width:${Math.max(0,Math.min(100,b.x/scaleMax(k)*100)).toFixed(1)}%"></i></span></td>`;
+}
+function renderTable(){
+  const k=$("rank").value, extra = !["ii","gpqa","speed","size"].includes(k);
+  $("th2").textContent = extra?MET[k].n:"";
+  $("th2").style.display = extra?"":"none";
+  shown = sorted();
+  let html="", grp=false;
+  for(const x of shown){
+    if(k==="ii" && !x.ii && !grp){grp=true; html+=`<tr class="grp"><td colspan="8"><b>Not yet scored on Intelligence Index v5.1.</b> Ranked below by GPQA Diamond, Artificial Analysis' widest-covered benchmark.</td></tr>`;}
+    const r=x.r,f=x.f, ex=open.has(r.s), hv = (k in MET?best(r,k):null)||x.ii||x.gp;
+    html += `<tr class="row${ex?" open":""}" data-s="${esc(r.s)}">
+<td><div class="mn">${esc(r.n)}</div><div class="mv">${esc(r.c)} · ${fp(r.p)}${r.a?`, ${fp(r.a)} active`:""}${hv&&hv.v.l?` · ${esc(hv.v.l)}`:""}</div></td>
+<td><span class="badge t-${f.tier}">${esc(TIER[f.tier])}</span></td>
+<td><span class="${f.q.b<4?"lq":""}"${f.q.b<4?` title="${esc(f.q.t)}"`:""}>${esc(f.q.n)}</span> · ${gb(f.need)}</td>
+<td class="r${f.tier!=="no"&&f.t<5?" slow":""}" style="white-space:nowrap">${f.tier==="no"?"":`~${tps(f.t)} tok/s`}</td>
+${scoreCell(x,"ii")}${scoreCell(x,"gpqa")}${extra?scoreCell(x,k):`<td style="display:none"></td>`}
+<td><button class="xb" type="button" aria-expanded="${ex}" aria-label="Details for ${esc(r.n)}">${ex?"−":"+"}</button></td></tr>`;
+    if(ex) html += `<tr class="dr"><td class="det" colspan="8">${details(x)}</td></tr>`;
+  }
+  if(!shown.length) html = `<tr><td colspan="8" class="small">No models match. Try "All benchmarked open models" or clear the search.</td></tr>`;
+  $("tb").innerHTML = html;
+  const fitN = rows.filter(x=>x.f.tier!=="no").length;
+  $("cnt").textContent = `${shown.length} shown · ${fitN} of ${rows.length} fit this machine.`;
+  $("lhead").textContent = {all:"All benchmarked open models",ab:"Models that fit, with an uncensored build"}[$("show").value] || "Every model that fits";
+}
+function details(x){
+  const r=x.r, f=x.f, ctx=+$("ctx").value;
+  const cols = SCORE_KEYS.filter(k=>r.v.some(v=>k==="ii"?v.ii!=null:(v.sc||{})[k]!=null));
+  const vt = `<div class="scroll"><table><thead><tr><th>Variant</th>${cols.map(k=>`<th class="r">${esc(MET[k].s)}</th>`).join("")}</tr></thead><tbody>${
+    r.v.map(v=>`<tr><td>${esc(v.l||"Standard")}</td>${cols.map(k=>{const s=k==="ii"?v.ii:(v.sc||{})[k]; return `<td class="r">${s==null?"–":fmt(k,s)}</td>`;}).join("")}</tr>`).join("")
+  }</tbody></table></div><p class="small">${cols.map(k=>`${esc(MET[k].s)} = ${esc(MET[k].n)}`).join(" · ")}</p>`;
+  const where = f.tier==="split" ? `${gb(f.w*f.g+f.kv+f.oh)} on the GPU, ${gb(f.w*(1-f.g))} in system RAM` : f.tier==="no" ? `more than this machine has free` : f.tier==="cpu"?"all in system RAM":"all in GPU memory";
+  const alt = QS.map(q=>{const a=fitAt(r,q,H,ctx); return `<tr${q.k===f.q.k?' style="font-weight:600"':""}><td>${esc(q.n)}</td><td class="r">${gb(a.need)}</td><td>${esc(TIER[a.tier])}</td><td class="r">${a.tier==="no"?"":"~"+tps(a.t)}</td><td>${esc(q.t)}</td></tr>`;}).join("");
+  return `<div class="dg">
+<div><h4>Scores by variant</h4>${vt}</div>
+<div><h4>Memory at ${esc(f.q.n)}</h4><p>${gb(f.w)} weights + ${gb(f.kv)} KV cache (${ctx/1024}K context) + ${gb(f.oh)} runtime = <b>${gb(f.need)}</b>, ${where}.</p>
+<p>${f.tier==="no"?"":`Estimated ${tps(f.t)} tokens per second (${speedWord(f.t)}).`}</p>
+<div class="scroll"><table><thead><tr><th>Quant</th><th class="r">Memory</th><th>Runs on</th><th class="r">tok/s</th><th>Quality</th></tr></thead><tbody>${alt}</tbody></table></div></div>
+<div><h4>About this model</h4><p>${fp(r.p)} parameters${r.a?`, ${fp(r.a)} active per token (mixture of experts)`:" (dense)"}${r.ctx?` · up to ${r.ctx>=1e6?(r.ctx/1048576).toFixed(r.ctx%1048576?1:0)+"M":Math.round(r.ctx/1024)+"K"} context`:""}</p>
+<p>Released ${esc(r.d||"unknown")} · License: ${esc(r.lic||"not listed")}</p>
+<p><a href="https://artificialanalysis.ai/models/${esc(r.s)}">Scores on Artificial Analysis</a>${r.hf?` · <a href="${esc(r.hf)}">Weights</a>`:""}</p>${r.ab?`<p>Uncensored build: <a href="https://huggingface.co/${esc(r.ab.id)}" style="overflow-wrap:anywhere">${esc(r.ab.id)}</a></p>`:""}</div>
+</div>`;
+}
+
+/* chart */
+const svg = $("chart");
+function draw(){
+  if(!H) return;
+  const W = Math.round(svg.clientWidth||$("chartbox").clientWidth||600), Hh = Math.round(Math.max(280,Math.min(440,W*.56))), k=$("cy").value;
+  const ml=44, mr=12, mt=28, mb=44, iw=W-ml-mr, ih=Hh-mt-mb;
+  const capG = H.kind==="cpu"?0:H.gpuMem, capT = H.kind==="unified"?H.max:H.kind==="dgpu"?H.gpuMem+H.ramUse:H.ramUse;
+  const x0=.25, x1=Math.min(2048,Math.max(16,capT*4));
+  const pts = rows.map(x=>({x, b:best(x.r,k)})).filter(p=>p.b && p.x.f.need<=x1);
+  const top = Math.max(...pts.map(p=>p.b.x),1), ymax = k==="ii" ? Math.max(30,Math.ceil(top/10)*10) : ELO.has(k) ? Math.ceil(top/250)*250 : Math.min(100,Math.max(40,Math.ceil(top/20)*20)), ystep = ELO.has(k) ? 250 : ymax>50 ? 20 : 10;
+  const X = v => ml + Math.log(Math.max(v,x0)/x0)/Math.log(x1/x0)*iw, Y = v => mt + ih - Math.max(0,v)/ymax*ih;
+  let s = "";
+  const zone = (a,b,fill,lab) => { if(b<=x0) return ""; const xa=X(a), xb=X(Math.min(b,x1)); return `<rect x="${xa}" y="${mt}" width="${Math.max(0,xb-xa)}" height="${ih}" fill="${fill}"/>` + (xb-xa>70?`<text x="${xa+6}" y="${mt-8}">${lab}</text>`:""); };
+  if(capG>0) s += zone(x0,capG,"var(--prs)", H.kind==="unified"?"GPU (unified)":"Fits on GPU");
+  if(capT>capG) s += zone(Math.max(x0,capG),capT,"color-mix(in srgb,var(--prs) 40%,transparent)", H.kind==="unified"?"Raise limit":H.kind==="dgpu"?"GPU + RAM":"Fits in RAM");
+  if(capT<x1) s += `<line x1="${X(capT)}" x2="${X(capT)}" y1="${mt}" y2="${mt+ih}" stroke="var(--cr)" stroke-width="1.5" stroke-dasharray="4 3"/>` + (X(x1)-X(capT)>70?`<text x="${X(capT)+6}" y="${mt-8}" style="fill:var(--cr)">Too big</text>`:"");
+  for(let v=0; v<=ymax; v+= ystep) s += `<line x1="${ml}" x2="${ml+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${ml-8}" y="${Y(v)+4}" text-anchor="end">${v}</text>`;
+  for(const v of [.5,1,2,4,8,16,32,64,128,256,512,1024,2048]) if(v>=x0&&v<=x1) s += `<line x1="${X(v)}" x2="${X(v)}" y1="${mt+ih}" y2="${mt+ih+5}" stroke="var(--mute)"/><text x="${X(v)}" y="${mt+ih+20}" text-anchor="middle">${v>=1024?v/1024+"T":v}</text>`;
+  s += `<text x="${ml+iw}" y="${Hh-4}" text-anchor="end">Memory needed, GB (log scale)</text>`;
+  const col = t => t==="gpu"||t==="uni" ? `fill="var(--pr)"` : t==="split"||t==="unilim" ? `fill="var(--bg)" stroke="var(--pr)" stroke-width="2"` : t==="cpu" ? `fill="var(--mute)"` : `fill="var(--bg)" stroke="var(--cr)" stroke-width="1.5" opacity=".7"`;
+  for(const p of pts) s += `<circle class="pt" data-s="${esc(p.x.r.s)}" cx="${X(p.x.f.need).toFixed(1)}" cy="${Y(p.b.x).toFixed(1)}" r="5" ${col(p.x.f.tier)}><title>${esc(p.x.r.n)}: ${fmt(k,p.b.x)} · ${gb(p.x.f.need)} · ${esc(TIER[p.x.f.tier])}</title></circle>`;
+  /* callouts: the best few that fit at a usable speed, set in a column in the empty upper-left with leader lines */
+  const lab = pts.filter(p=>p.x.f.tier!=="no" && p.x.f.t>=5 && p.x.f.q.b>=4.8).sort((a,b)=>b.b.x-a.b.x).slice(0,W<500?3:5).sort((a,b)=>a.b.x<b.b.x?1:-1);
+  lab.forEach((p,i)=>{
+    const px=X(p.x.f.need), py=Y(p.b.x), tw=p.x.r.n.length*7.4, lx=ml+10, ly=mt+18+i*20;
+    const ex = lx+tw+6;
+    if(px>ex+8) s += `<polyline points="${ex},${ly-4} ${Math.max(ex+4,px-18)},${ly-4} ${px},${py}" fill="none" stroke="var(--ink)" stroke-width="1"/><circle cx="${px}" cy="${py}" r="8" fill="none" stroke="var(--ink)" stroke-width="1.2"/>`;
+    s += `<text class="lab" x="${lx}" y="${ly}">${esc(p.x.r.n)}</text>`;
+  });
+  svg.setAttribute("viewBox",`0 0 ${W} ${Hh}`); svg.style.height = Hh+"px";
+  svg.setAttribute("aria-label",`Scatter chart of ${MET[k].n} against memory needed, with this machine's limits shaded`);
+  svg.innerHTML = s;
+  const miss = rows.length - rows.filter(x=>best(x.r,k)).length;
+  $("cnote").textContent = `${pts.length} models plotted at the quantization chosen for them. ${miss} have no ${MET[k].n} score.`;
+}
+svg.addEventListener("click",e=>{const c=e.target.closest(".pt"); if(c) openRow(c.dataset.s);});
+function openRow(s){
+  open.add(s);
+  const x = rows.find(y=>y.r.s===s);
+  if(x && x.f.tier==="no") $("show").value="all";
+  $("q").value=""; renderTable();
+  const tr = document.querySelector(`tr.row[data-s="${CSS.escape(s)}"]`); if(tr) tr.scrollIntoView({block:"start",behavior:"smooth"});
+}
+$("legend").innerHTML = [["var(--pr)","","Fits on the GPU"],["var(--bg)","var(--pr)","Needs system RAM too (or a raised limit)"],["var(--mute)","","Runs from RAM on the processor"],["var(--bg)","var(--cr)","Too big"]].map(l=>`<span><i style="background:${l[0]};${l[1]?`border:2px solid ${l[1]}`:""}"></i>${l[2]}</span>`).join("");
+
+/* events */
+$("tb").addEventListener("click",e=>{
+  const b=e.target.closest(".xb"); if(!b) return;
+  const s=b.closest("tr").dataset.s; open.has(s)?open.delete(s):open.add(s); renderTable();
+});
+const recompute = () => compute();
+$("cpuf").addEventListener("change",()=>{fillModels(); fillRam(); recompute();});
+$("cpum").addEventListener("change",()=>{fillRam(); recompute();});
+$("gpu").addEventListener("change",()=>{fillMem(); recompute();});
+["gbw","mts","chn"].forEach(id=>$(id).addEventListener("input",recompute));
+["gmem","gcount","ram","ctx","quant","rais"].forEach(id=>$(id).addEventListener("change",recompute));
+["rank","show","slow"].forEach(id=>$(id).addEventListener("change",()=>{renderTable();save();}));
+$("q").addEventListener("input",renderTable);
+$("cy").addEventListener("change",()=>{draw();save();});
+$("hw").addEventListener("submit",e=>e.preventDefault());
+let lastW = 0;
+const ro = new ResizeObserver(()=>{ const w=$("chartbox").clientWidth; if(w!==lastW){ lastW=w; draw(); } }); ro.observe($("chartbox"));
+
+/* remember inputs in this browser */
+const KEYS=["cpuf","cpum","gpu","gmem","gcount","ram","ctx","quant","mts","chn","gbw","rais","rank","show","slow","cy"];
+function save(){ try{ localStorage.setItem("llmfinder1",JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,$(k).type==="checkbox"?$(k).checked:$(k).value])))); }catch(e){} }
+const hasOpt = (id,v) => [...$(id).options].some(o=>o.value==v);
+function load(){ try{ const d=JSON.parse(localStorage.getItem("llmfinder1")||"null"); if(!d) return;
+  for(const k of KEYS) if(k in d && !["ram","gpu","gmem","cpuf","cpum"].includes(k)){ if($(k).type==="checkbox") $(k).checked=!!d[k]; else $(k).value=d[k]; }
+  let cf=d.cpuf, cm=d.cpum;
+  if(!cf && d.cpu){ const L=legacyCPU(d.cpu); if(L){ cf=L[0]; cm=L[1]; } }
+  if(cf && hasOpt("cpuf",cf)) $("cpuf").value=cf;
+  fillModels(cm);
+  let gv=d.gpu, mem=d.gmem;
+  if(gv!=null && !hasOpt("gpu",gv)){ const L=legacyGPU(gv); gv=L[0]; mem=mem||L[1]; }
+  if(gv!=null && hasOpt("gpu",gv)) $("gpu").value=gv;
+  fillMem(); if(mem && hasOpt("gmem",mem)) $("gmem").value=mem;
+  fillRam(); if(d.ram && hasOpt("ram",d.ram)) $("ram").value=d.ram;
+  $("sample").style.display="none";
+}catch(e){} }
+["cpuf","cpum","gpu","ram"].forEach(id=>$(id).addEventListener("input",()=>$("sample").style.display="none",{once:true}));
+
+addEventListener("claude:export",e=>e.detail.setRows("#tbl",sorted().map(x=>({Model:x.r.n,Maker:x.r.c,Parameters:fp(x.r.p)+(x.r.a?` (${fp(x.r.a)} active)`:""),"Runs on":TIER[x.f.tier],Quantization:x.f.q.n,Memory:gb(x.f.need),"Speed (tok/s)":x.f.tier==="no"?"":tps(x.f.t),"Intelligence Index":x.ii?x.ii.x.toFixed(1):"","GPQA Diamond":x.gp?x.gp.x.toFixed(1):"",License:x.r.lic||"","Artificial Analysis":"https://artificialanalysis.ai/models/"+x.r.s}))));
+
+fillModels("Ryzen 7 7800X3D"); fillMem(); fillRam(); $("ram").value="32"; load(); compute();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
